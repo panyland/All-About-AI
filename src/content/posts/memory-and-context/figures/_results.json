@@ -1,0 +1,32 @@
+{
+ "cache": {
+  "tokens": 5,
+  "cells_last_without": 15,
+  "cells_last_with": 5,
+  "cells_total_without": 35,
+  "cells_total_with": 15
+ },
+ "runs": {
+  "n": 7,
+  "without": 28,
+  "with": 7
+ },
+ "context": {
+  "window": 1000,
+  "system": 150,
+  "task": 20,
+  "steps": [
+   90,
+   110,
+   80,
+   120,
+   100,
+   90,
+   110,
+   70
+  ],
+  "summary": 80,
+  "before": 940,
+  "after": 410
+ }
+}

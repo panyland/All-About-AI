@@ -145,7 +145,9 @@ The model also makes up facts. It is trained to produce probable text, not true 
 
 Its knowledge is frozen at training time. The model knows only what was in its training text, up to the date the text was collected, and it has no way of noticing that its information is out of date.
 
-And the model only predicts text. It never acts, and nothing in pretraining tells it whether an answer was useful, only which token came next. Learning from the outcome of actions is [reinforcement learning](/posts/reinforcement-learning/), where the next stage starts.
+And the model only predicts text. It never acts, and nothing in pretraining tells it whether an answer was useful, only which token came next. Learning from the outcome of actions is [reinforcement learning](/posts/reinforcement-learning/).
+
+Everything the model takes in is also text. The [next note](/posts/multimodal-models/) shows how an image gets in as well.
 
 ## Summary
 

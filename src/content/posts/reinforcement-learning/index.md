@@ -1,7 +1,7 @@
 ---
 title: "Reinforcement Learning"
 date: 2026-12-04
-order: 57
+order: 58
 description: ""
 tags: []
 stage: llms-agents
@@ -10,7 +10,7 @@ draft: false
 
 In reinforcement learning, an agent learns by acting in an environment and getting rewards for what it does. Nobody tells it the correct action. It only finds out, sometimes much later, how well things went, and it has to work out from that which of its actions were good.
 
-The [previous note](/posts/large-language-models/) ended with a model that predicts text but never acts, and whose training only ever said which token came next, never whether an answer was any good. Reinforcement learning is how a system learns from that kind of feedback, the outcome of what it does.
+The [language model](/posts/large-language-models/#limits) of the previous stage predicts text but never acts, and its training only ever said which token came next, never whether an answer was any good. Reinforcement learning is how a system learns from that kind of feedback, the outcome of what it does.
 
 Learning from rewards is an idea of its own, older than deep learning, and on its own it works with plain tables. Modern reinforcement learning almost always uses a neural network as the policy, the part that chooses the actions, and that combination is called deep reinforcement learning. The rewards say what is worth doing, and the network, trained with [backpropagation](/posts/backpropagation/) and gradient descent like every other network in these notes, does the learning.
 

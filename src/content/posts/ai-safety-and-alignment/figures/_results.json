@@ -1,0 +1,52 @@
+{
+ "sparse": {
+  "x": [
+   0.6,
+   0.8
+  ],
+  "directions": {
+   "animal": [
+    1.0,
+    0.0
+   ],
+   "food": [
+    0.0,
+    1.0
+   ],
+   "fish": [
+    0.6,
+    0.8
+   ]
+  },
+  "codes": {
+   "two": {
+    "amounts": {
+     "animal": 0.6,
+     "food": 0.8,
+     "fish": 0.0
+    },
+    "rebuilt": [
+     0.6,
+     0.8
+    ],
+    "error": 0.0,
+    "penalty": 1.4,
+    "active": 2
+   },
+   "one": {
+    "amounts": {
+     "animal": 0.0,
+     "food": 0.0,
+     "fish": 1.0
+    },
+    "rebuilt": [
+     0.6,
+     0.8
+    ],
+    "error": 0.0,
+    "penalty": 1.0,
+    "active": 1
+   }
+  }
+ }
+}

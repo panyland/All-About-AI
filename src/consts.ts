@@ -38,7 +38,7 @@ export const STAGES = [
   {
     slug: 'llms-agents',
     title: 'AI Agents',
-    blurb: 'Modern AI systems that see, create, plan and act.',
+    blurb: 'Modern AI systems that reason, use tools and act.',
     story: "On their own, deep learning models are not able to perform autonomously. This stage covers how they are turned into agents that can use tools and carry out tasks over many steps.",
   },
 ] as const;

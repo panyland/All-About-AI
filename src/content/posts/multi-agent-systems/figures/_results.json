@@ -1,0 +1,60 @@
+{
+ "job": {
+  "window": 1000,
+  "system": 150,
+  "task": 20,
+  "brief": 30,
+  "report": 30,
+  "starts": [
+   {
+    "agent": "researcher",
+    "work": 620,
+    "screenshot": 0,
+    "minutes": 4,
+    "context": 800
+   },
+   {
+    "agent": "builder",
+    "work": 320,
+    "screenshot": 0,
+    "minutes": 3,
+    "context": 500
+   },
+   {
+    "agent": "builder",
+    "work": 520,
+    "screenshot": 0,
+    "minutes": 3,
+    "context": 700
+   },
+   {
+    "agent": "reviewer",
+    "work": 350,
+    "screenshot": 200,
+    "minutes": 2,
+    "context": 530
+   },
+   {
+    "agent": "builder",
+    "work": 220,
+    "screenshot": 0,
+    "minutes": 2,
+    "context": 400
+   },
+   {
+    "agent": "reviewer",
+    "work": 300,
+    "screenshot": 200,
+    "minutes": 2,
+    "context": 480
+   }
+  ],
+  "lead": 530,
+  "largest_sub": 800,
+  "total": 3940,
+  "single": 2500,
+  "ratio": 1.576,
+  "parallel_minutes": 4,
+  "serial_minutes": 7
+ }
+}

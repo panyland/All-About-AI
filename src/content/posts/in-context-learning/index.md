@@ -1,7 +1,7 @@
 ---
 title: "In-Context Learning"
 date: 2026-12-03
-order: 59
+order: 60
 description: ""
 tags: []
 stage: llms-agents
@@ -54,7 +54,8 @@ This is a simplification. A trained model does such lookups with many attention 
 The same mechanism is how an assistant is set up. Besides `<user>` and `<assistant>`, the [chat format](/posts/instruction-tuning/#a-conversation-as-one-text) has a third marker, `<system>`. It stands at the very start, before a text written by whoever built the application:
 
 ```
-<system> answer with one word . <user> what does the cat eat ? <assistant> fish . <end>
+<system> answer with one word .
+<user> what does the cat eat ? <assistant> fish . <end>
 ```
 
 This text is called the system prompt. The model was fine-tuned on conversations that begin with such a text and follow it, so it follows this one too. Changing the system prompt changes how the assistant behaves in every conversation, without touching a weight.
@@ -72,6 +73,8 @@ In-context learning lasts only as long as the context. A new conversation starts
 It also costs something on every call. The system prompt and the examples are read again each time, and they take up room in the context window.
 
 And a prompt can't give the model an ability its weights don't have. In the example, the prompt decided which label "dog" got, but the two steps that look back and copy were already there. When a behaviour is wanted in every call, or a task needs thousands of examples, fine-tuning puts it into the weights instead.
+
+The model also answers at once, however many steps a question takes. [Reasoning models](/posts/reasoning-models/) write their steps out first.
 
 The model still only writes text. Letting it act, by calling tools and using their results, comes later in this stage.
 
