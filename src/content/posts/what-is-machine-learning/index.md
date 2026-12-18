@@ -1,5 +1,5 @@
 ---
-title: "What Is Machine Learning?"
+title: "Introduction to Machine Learning"
 date: 2026-12-03
 order: 32
 description: ""
