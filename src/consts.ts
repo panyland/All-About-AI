@@ -3,7 +3,7 @@ export const SITE_DESCRIPTION = 'A path from linear algebra to LLMs and AI agent
 
 // The learning path, in reading order. A post joins a stage with `stage: <slug>` in its frontmatter.
 // `story` is one paragraph: the stage's part in the series' big story, shown on the stage page: what the stage gives,
-// what it grows out of and what it leaves open (see docs/teaching.md).
+// what it grows out of and what it leaves open (see docs/writing.md).
 export const STAGES = [
   {
     slug: 'foundations',

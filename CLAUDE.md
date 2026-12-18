@@ -4,21 +4,15 @@ An Astro site that teaches AI from the maths up, in stages (Foundations → Stat
 
 ## Before writing or revising a note
 
-Read both, every time:
-- `docs/voice.md`: how the text sounds.
-- `docs/teaching.md`: how a note teaches (scope, steps, pace, maths, figures, examples). The stage 1 notes (e.g. `the-dot-product`) are the model for how a note should read: small steps, every formula tried with numbers, nothing mentioned in passing. Length is free.
+Read `docs/writing.md`, every time. It describes what a good note is: the reader, the voice, how much detail, how notes link to each other, and how to revise. It gives aims, not forms, and no section or sentence is required.
 
-The workflow for a new note (one that is still unwritten):
-1. The author directs, Claude gives an outline in chat, and after the author replies writes the whole note in one go (prose, maths, tables, figures, animations).
-2. The author reviews.
+All notes are written. The work now is refining them, one stage at a time:
+1. Read the notes of the stage in order.
+2. Revise each note against `docs/writing.md`: the voice, the sections it really needs, and its links to earlier notes. Leave the maths, the figures and the structure alone unless something is wrong or unclear.
+3. Check the stage as a whole: nothing is taught twice, and shared examples agree.
+4. The author reviews.
 
-The workflow for reworking a note the author has picked. This applies to any written note, including ones first written with the workflow above:
-1. The author explains the topic in their own words: how they learned it and how they picture it.
-2. Claude says where that picture is right, where it is wrong or loose (always say so), and what a newcomer would still be missing.
-3. Both agree on the core in a few sentences (what the reader should be able to say afterwards) and on the structure, including the figures and animations.
-4. Claude rewrites the note, and the author reviews.
-
-The author's own explanation sets the scope: what they needed to understand the topic stays, and what they never needed probably goes. The `write` skill in `.claude/skills/` describes the details.
+The `write` skill in `.claude/skills/` is for changes the author dictates to a single note.
 
 ## Notes
 
@@ -38,6 +32,7 @@ The author's own explanation sets the scope: what they needed to understand the 
 - For vectors, arrows or anything drawn in a coordinate system, call `origin_axes(ax)` from `plotstyle` after setting limits and ticks (`negative_x=True` / `negative_y=True` if the figure goes below zero) and use `ax.set_aspect("equal")`. Fix every random seed so a re-render gives the same figure.
 - Render: `npm run figures -- <path to .py>`. Then look at the result (render a PNG copy and view it) and fix overlapping text.
 - Embed: `![alt text describing the figure](./figures/<name>.svg "Caption: what the reader should notice.")`.
+- Categorical colours must differ clearly in hue and lightness and be colour-blind safe: blue `#0072b2`, orange `#d55e00`, purple `#a0478f`, grey for the uninteresting majority, highlight `#f4c430`. Never green against red.
 - Files starting with `_` in `figures/` are helpers: shared code, experiments (`_experiments.py` → `_results.json`), exporters for animation data.
 
 ## Animations
