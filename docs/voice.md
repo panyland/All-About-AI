@@ -23,7 +23,7 @@ Read this before drafting any post, together with `docs/teaching.md` (how a note
 
 ## Habits from the author's own writing
 
-Taken from their earlier sport-science blog (`~/Projects/bpa-blog/archive`, the 2024–2025 posts). Keep these, because they make the text sound like the author:
+Taken from their earlier sport-science blog (`~/Projects/BSE-blog/archive`, the 2024–2025 posts). Keep these, because they make the text sound like the author:
 
 - **Open with a plain definition.** "Heart rate variability (HRV) refers to the small fluctuations in the time intervals between consecutive heartbeats." Say what the thing is, then why it matters. A definition, not a compressed summary of the whole note.
 - **Define terms right where they appear**, in parentheses or after a dash: "isokinetic (constant velocity)", "running economy—a measure of oxygen consumption at a given speed". Never leave a term for later.

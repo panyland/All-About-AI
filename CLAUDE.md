@@ -61,9 +61,9 @@ The author's own explanation sets the scope: what they needed to understand the 
 ## Checks
 
 - `npm run build` must pass (if Node is too old: `source ~/.nvm/nvm.sh && nvm use`). Only one build at a time: parallel builds collide in `dist/`.
-- KaTeX errors: `curl -s localhost:4321/AI-blog/posts/<slug>/ | grep -o 'katex-error[^>]*title="[^"]*"'` prints nothing.
+- KaTeX errors: `curl -s localhost:4321/All-About-AI/posts/<slug>/ | grep -o 'katex-error[^>]*title="[^"]*"'` prints nothing.
 - Type-check animations: `npx tsc --noEmit -p . 2>&1 | grep <file>` prints nothing.
-- The dev server: `npx astro dev` (daemonizes; `astro dev status` / `astro dev stop`). The site lives under the base path `http://localhost:4321/AI-blog/`; without `/AI-blog/` every page 404s. Restart it if content looks stale.
+- The dev server: `npx astro dev` (daemonizes; `astro dev status` / `astro dev stop`). The site lives under the base path `http://localhost:4321/All-About-AI/`; without `/All-About-AI/` every page 404s. Restart it if content looks stale.
 
 ## Parallel agents
 

@@ -8,7 +8,7 @@ import { remarkBaseLinks, remarkFigure } from './src/utils/remark-figure.mjs';
 // GitHub Pages:
 //   - User site (https://<user>.github.io):       site: 'https://<user>.github.io', base: '/'
 //   - Project site (https://<user>.github.io/<repo>): site: 'https://<user>.github.io', base: '/<repo>'
-const base = '/AI-blog';
+const base = '/All-About-AI';
 
 export default defineConfig({
   site: 'https://panyland.github.io',
