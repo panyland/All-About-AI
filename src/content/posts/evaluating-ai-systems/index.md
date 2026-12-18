@@ -10,11 +10,11 @@ draft: false
 
 Evaluating an AI system means measuring how well it does its job, on tasks it was not trained on. The result is a number that can be compared, between two models, two harnesses or two versions of the same agent.
 
-The last notes built a system out of a model, a harness and tools. What is left is to tell how well it works. For a classifier this was simple. Every test example had one right label, and the [accuracy](/posts/evaluating-models/) was the share the model got right. An agent doesn't give a label. It gives a changed project, a web page or an answer of several paragraphs, and it may reach it by a different path every time.
+An [agent](/posts/ai-agents/#the-harness) is a system of a model, a harness that runs it in a loop, and tools. What is left is to tell how well it works. For a classifier this is simple. Every test example has one right label, and the [accuracy](/posts/evaluating-models/) is the share the model gets right. An agent doesn't give a label. It gives a changed project, a web page or an answer of several paragraphs, and it may reach it by a different path every time.
 
 ## A benchmark
 
-The standard tool is a benchmark, a fixed set of tasks with a way to check each result. For the [coding agent](/posts/ai-agents/#the-task-and-the-tools), a task is a project with a bug and a description of it, and the check is a set of tests that the fixed project has to pass. The score is the share of tasks that were solved.
+The standard tool is a benchmark, a fixed set of tasks with a way to check each result. For a [coding agent](/posts/ai-agents/#the-task-and-the-tools), which fixes a program by reading files, editing them and running tests, a task is a project with a bug and a description of it, and the check is a set of tests that the fixed project has to pass. The score is the share of tasks that were solved.
 
 ![A diagram from left to right. A blue box, 100 tasks, never used in training. An arrow labelled one at a time leads into a frame, the system under test, which holds three boxes, model, harness and tools. An arrow labelled result leads to a box, checker, solved or not, and from there an arrow leads to a purple box, score, 70 of 100](./figures/benchmark.svg "A benchmark. Every task goes through the whole system, a checker decides whether it was solved, and the score is the share of solved tasks.")
 
@@ -24,7 +24,7 @@ What is tested is the whole system. The same model solves more tasks with a bett
 
 ## When no program can check
 
-Tests can check code. No test can check the [web page](/posts/multi-agent-systems/#one-job-four-agents) that the four agents built. Whether its explanation is correct and its chart can be read is a matter of looking at it. Two things are done instead.
+Tests can check code. No test can check the [web page](/posts/multi-agent-systems/#one-job-four-agents) that a lead agent with a researcher, a builder and a reviewer built to explain the law of large numbers, with a chart. Whether its explanation is correct and its chart can be read is a matter of looking at it. Two things are done instead.
 
 People can judge. The criteria are written down first, so that every result is judged the same way. For the page they could be these three.
 
@@ -67,7 +67,7 @@ A benchmark can leak. Its tasks are usually public, and public text ends up in t
 
 A benchmark measures its own tasks. A high score on bug fixes in well-tested projects says little about work on a large, untidy project with no tests, and the tasks that are easy to check are not always the ones people need done. Once a benchmark is the number everyone tries to raise, systems also get tuned to its quirks.
 
-A solved task is not the whole story either. Two agents can solve the same share of tasks while one takes five times as many steps, or costs five times as much. And a check sees only what it checks. A test that passes doesn't show whether the agent also changed something it shouldn't have, and that question belongs to the [last note](/posts/ai-safety-and-alignment/).
+A solved task is not the whole story either. Two agents can solve the same share of tasks while one takes five times as many steps, or costs five times as much. And a check sees only what it checks. A test that passes doesn't show whether the agent also changed something it shouldn't have, and that is a question of [AI safety](/posts/ai-safety-and-alignment/).
 
 ## Summary
 

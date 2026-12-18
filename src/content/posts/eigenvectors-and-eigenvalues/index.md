@@ -16,7 +16,7 @@ $$
 A\mathbf{v} = \lambda \mathbf{v}
 $$
 
-The left side is the transformation, and the right side is just scaling. So for an eigenvector, applying the matrix does nothing more than multiplying by a number.
+The left side is the transformation, and the right side is scaling. So for an eigenvector, applying the matrix does nothing more than multiplying by a number.
 
 Take
 
@@ -24,7 +24,7 @@ $$
 A = \begin{pmatrix} 2 & 1 \\ 1 & 2 \end{pmatrix}
 $$
 
-It moves $(1, 0)$ to $(2, 1)$, which points in a new direction. But $(1, 1)$ goes to $(3, 3)$, the same direction three times longer, so $(1, 1)$ is an eigenvector with eigenvalue 3. And $(1, -1)$ goes to $(2 - 1, \, 1 - 2) = (1, -1)$, unchanged, so it is an eigenvector with eigenvalue 1. Any multiple of an eigenvector is an eigenvector too, like $(2, 2)$ or $(-1, -1)$, so it's really the whole line that matters, not one particular arrow.
+It moves $(1, 0)$ to $(2, 1)$, which points in a new direction. But $(1, 1)$ goes to $(3, 3)$, the same direction three times longer, so $(1, 1)$ is an eigenvector with eigenvalue 3. And $(1, -1)$ goes to $(2 - 1, \, 1 - 2) = (1, -1)$, unchanged, so it is an eigenvector with eigenvalue 1. Any multiple of an eigenvector is an eigenvector too, like $(2, 2)$ or $(-1, -1)$, so it's the whole line that matters, not one particular arrow.
 
 <figure>
 <div class="linear-maps single">
@@ -35,7 +35,7 @@ It moves $(1, 0)$ to $(2, 1)$, which points in a new direction. But $(1, 1)$ goe
 
 ## The examples we already know
 
-The [transformations](/posts/linear-transformations/) from earlier show the different things that can happen. In each case, the eigenvectors can be found just by thinking about what the transformation does.
+The main kinds of [linear transformation](/posts/linear-transformations/) show the different things that can happen. In each case, the eigenvectors can be found by thinking about what the transformation does.
 
 - **Scaling** with a diagonal matrix stretches the $x$ axis by $a$ and the $y$ axis by $b$. The axes don't turn, so $(1, 0)$ and $(0, 1)$ are eigenvectors, with eigenvalues $a$ and $b$.
 - **Reflection** across the line $y = x$ leaves the vectors on that line alone, so $(1, 1)$ has eigenvalue 1. The vectors perpendicular to the line, like $(1, -1)$, flip to point the opposite way and stay on their line, so they have eigenvalue $-1$.
@@ -69,7 +69,7 @@ $$
 A(1, 0) = 3 \cdot \tfrac{1}{2}(1, 1) + 1 \cdot \tfrac{1}{2}(1, -1) = (2, 1)
 $$
 
-That is the same answer as multiplying by $A$ directly. Simply put, in its own directions a matrix is just a stretch. It looks complicated in the $x$ and $y$ directions only because those are not the directions it naturally works in.
+That is the same answer as multiplying by $A$ directly. In its own directions, a matrix is a stretch. It looks complicated in the $x$ and $y$ directions only because those are not the directions it naturally works in.
 
 The eigenvectors of $A$ are also perpendicular to each other. This is no accident. $A$ is symmetric, meaning $a_{ij} = a_{ji}$, so it reads the same across its diagonal, and every symmetric matrix has a full set of eigenvectors that are all perpendicular to each other.
 
@@ -109,3 +109,7 @@ $$
 For the matrix $A$ above, this is $(2 - \lambda)^2 - 1 = 0$, which gives $\lambda = 3$ and $\lambda = 1$, the same two eigenvalues as before. For larger matrices, computers find the eigenvalues, so this is only to show where they come from.
 
 None of this depends on the plane. A $3 \times 3$ matrix can have up to three eigenvector directions, and an $n \times n$ matrix up to $n$. A $1000 \times 1000$ matrix can't be drawn, but it still stretches some directions without turning them, and repeated multiplication still swings vectors towards the direction with the biggest eigenvalue.
+
+## Summary
+
+An eigenvector of a matrix is a non-zero vector that the matrix keeps on its own line, and its eigenvalue is the number it gets multiplied by, so $A\mathbf{v} = \lambda \mathbf{v}$. A matrix can have several eigenvector directions, only one or none, and an eigenvalue of 0 means the matrix squashes and can't be undone. Any vector built from eigenvectors is transformed by stretching each part by its own eigenvalue. When the matrix is applied many times, the part with the biggest eigenvalue takes over. The eigenvalues are the numbers $\lambda$ for which $\det(A - \lambda I) = 0$.

@@ -8,15 +8,15 @@ stage: deep-learning
 draft: false
 ---
 
-An embedding is a learned vector that represents a discrete thing, such as a word. Each word in a vocabulary gets its own short list of numbers, and training places these vectors so that words used in similar ways end up close together. Simply put, an embedding turns a symbol, which a network can't compute with, into a point in space, where distances and directions mean something.
+An embedding is a learned vector that represents a discrete thing, such as a word. Each word in a vocabulary gets its own short list of numbers, and training places these vectors so that words used in similar ways end up close together. An embedding turns a symbol, which a network can't compute with, into a point in space, where distances and directions mean something.
 
 ## Words as numbers
 
-A network works with numbers, so text has to be turned into numbers first. The [previous note](/posts/diffusion-models/) needed this to steer an image generator with a sentence, and every network that reads text needs it too. The text is split into tokens, the units the model reads. For now, a token is simply a word. The set of all tokens the model knows is called the vocabulary, and each token gets a number, its index.
+A network works with numbers, so text has to be turned into numbers first. A [diffusion model](/posts/diffusion-models/) needs this to be steered with a sentence, and every network that reads text needs it too. The text is split into tokens, the units the model reads. For now, a token is a word. The set of all tokens the model knows is called the vocabulary, and each token gets a number, its index.
 
 The examples in this note use a small made-up language with 19 tokens. It has five animals (cat, dog, mouse, bird, fish), four foods (meat, cheese, seeds, milk), five verbs (chases, eats, sees, likes, drinks) and five function words (the, a, and, the full stop and `<end>`, which marks the end of a text). Fish is deliberately both an animal and a food. Typical sentences are "the cat chases the mouse" and "the dog eats meat".
 
-The index alone is a bad input. If cat is token 6 and dog is token 7, a network would treat dog as a slightly larger cat, which means nothing. The usual fix, [already used](/posts/recurrent-neural-networks/) for the recurrent network, is a one-hot vector, with one component per token, all 0 except a single 1 at the token's index. With 19 tokens, cat becomes a vector of 19 numbers with the 1 in position 6.
+The index alone is a bad input. If cat is token 6 and dog is token 7, a network would treat dog as a slightly larger cat, which means nothing. The usual fix is a [one-hot vector](/posts/recurrent-neural-networks/), with one component per token, all 0 except a single 1 at the token's index. With 19 tokens, cat becomes a vector of 19 numbers with the 1 in position 6.
 
 One-hot vectors are fair to every word, but they say nothing about meaning. The [dot product](/posts/the-dot-product/) of two different one-hot vectors is always 0, and the distance between any two of them is always $\sqrt{2}$. Cat is exactly as far from dog as from cheese or from the full stop. Whatever the network learns about cat, it can't pass on to dog, since the two inputs have nothing in common.
 
@@ -26,7 +26,7 @@ They are also big. A real vocabulary has tens of thousands of tokens, so each wo
 
 An embedding gives each token a short, dense vector instead, with $d$ numbers that can all be nonzero. The vectors of all tokens are stored as the rows of one matrix $E$, the embedding matrix, with one row per token and one column per dimension. For a vocabulary of $V$ tokens it is a $V \times d$ matrix. For the toy language with $d = 2$ it is $19 \times 2$. A real model might have 50,000 tokens and 300 dimensions, which makes 15 million numbers.
 
-To get the embedding of a token, simply read its row. This is called a lookup, and $E$ is often called a lookup table. The same thing can be written as a matrix product with the one-hot vector $\mathbf{x}$. The [transpose](/posts/least-squares/) $E^T$ has the rows of $E$ as its columns, so $E^T \mathbf{x}$ takes 1 times the token's column and 0 times all the others, by the [column view](/posts/matrices/) of a matrix. With four tokens, cat, dog, meat and the, and the one-hot vector of dog:
+To get the embedding of a token, read its row. This is called a lookup, and $E$ is often called a lookup table. The same thing can be written as a matrix product with the one-hot vector $\mathbf{x}$. The [transpose](/posts/least-squares/) $E^T$ has the rows of $E$ as its columns, so $E^T \mathbf{x}$ takes 1 times the token's column and 0 times all the others, by the [column view](/posts/matrices/) of a matrix. With four tokens, cat, dog, meat and the, and the one-hot vector of dog:
 
 $$
 \begin{aligned}
@@ -69,9 +69,9 @@ Here $W$ is a $19 \times 2$ matrix and $\mathbf{b}$ has 19 numbers. The loss is 
 
 Follow one training step. The pair is cat followed by "chases". The network looks up cat's row, computes the probabilities and gets the loss, which is large if "chases" got a small probability. [Backpropagation](/posts/backpropagation/) sends the gradient back through $W$ into $\mathbf{e}$, and from there into $E$. The one-hot vector is 0 everywhere except at cat, so only cat's row gets a gradient, and every other row stays as it is. Cat's vector moves a little in the direction that makes "chases" more likely.
 
-Repeated over the whole text, this pushes cat's row toward a vector that predicts verbs and the full stop. Dog's row gets pushed toward the same kind of vector, because dog is followed by the same verbs. The output layer is shared by all words, so the only way for two words to get the same prediction is to have similar embeddings. Cat and dog therefore drift into the same region, and meat and cheese, always followed by the full stop, drift into another. The verbs and the function words form groups of their own in the same way.
+Repeated over the whole text, this pushes cat's row toward a vector that predicts verbs and the full stop. Dog's row gets pushed toward the same kind of vector, because dog is followed by the same verbs. The output layer is shared by all words, so the only way for two words to get the same prediction is to have similar embeddings. So cat and dog drift into the same region, and meat and cheese, always followed by the full stop, drift into another. The verbs and the function words form groups of their own in the same way.
 
-The small size of the embedding forces this sharing. Two numbers per word aren't enough to give each of the 19 words its own private prediction, so words with the same job have to share a region. Simply put, the network squeezes each word into the few numbers that best predict what comes after it, and words that are used the same way get the same few numbers.
+The small size of the embedding forces this sharing. Two numbers per word aren't enough to give each of the 19 words its own private prediction, so words with the same job have to share a region. The network squeezes each word into the few numbers that best predict what comes after it, and words that are used the same way get the same few numbers.
 
 The animation shows what this looks like in the toy language. It is an illustration, not a training run. The start positions are random, the end positions are chosen by hand, and the paths between them are smoothed.
 
@@ -116,11 +116,11 @@ Anything that comes from a fixed set can get an embedding, such as users, produc
 
 This is the [listening example](/posts/the-dot-product/) of the dot product turned around. There, each user's vector held hours of rock and hours of jazz, chosen by hand. Here, nobody chooses the components. If many users like the same two songs, the two songs end up pointing the same way, and each user is recommended the songs that point the way they do. The directions often turn out to match things like genre, but no one has to name them.
 
-For images, the embedding comes from a network instead of a table. In the [convolutional network](/posts/convolutional-neural-networks/), the shapes went through convolutions and global max pooling into 16 numbers, and only then into the last layer that gave the class. Those 16 numbers are an image embedding, a description of the image that the network learned because it makes the class easy to read off. Images the network finds alike get nearby vectors, so finding similar images is a nearest-neighbour search in that space.
+For images, the embedding comes from a network instead of a table. In the [convolutional network](/posts/convolutional-neural-networks/) that told an X from a +, the image went through convolutions and global max pooling into 16 numbers, and only then into the last layer that gave the class. Those 16 numbers are an image embedding, a description of the image that the network learned because it makes the class easy to read off. Images the network finds alike get nearby vectors, so finding similar images is a nearest-neighbour search in that space.
 
 Such an embedding is useful beyond its own task. A large CNN trained on thousands of kinds of objects describes images well in general, so a new task often needs only a new last layer on top, which is called transfer learning.
 
-The [autoencoder](/posts/autoencoders/) learned yet another kind, the code in the latent space, from the task of rebuilding the input, without any labels. Whatever the task, the recipe is the same. A network is trained on something that needs a good description of its input, and a vector inside the network ends up as that description.
+An [autoencoder](/posts/autoencoders/) learns yet another kind, the code in the latent space, from the task of rebuilding the input, without any labels. Whatever the task, the recipe is the same. A network is trained on something that needs a good description of its input, and a vector inside the network ends up as that description.
 
 ## One vector per word
 
@@ -132,4 +132,4 @@ Real languages are full of such words. Many words have several meanings, and eve
 
 ## Summary
 
-An embedding is a learned vector for a discrete thing. A one-hot vector treats every word as equally different from every other and grows with the vocabulary, while an embedding gives each token a short, dense vector, stored as one row of the $V \times d$ embedding matrix $E$. Multiplying by a one-hot vector picks that row, so the embedding layer is simply a lookup. The rows are learned from a task such as predicting the next word, and words used in the same contexts end up pointing the same way. Similarity is measured by the cosine of the angle, which ignores the length, and the most similar words are the nearest neighbours by cosine. Users, songs and images get embeddings the same way, from a table or from a network's hidden layer. One vector per word can't tell the meanings of a word apart, so fish, an animal in one sentence and a food in another, gets a single vector between the two.
+An embedding is a learned vector for a discrete thing. A one-hot vector treats every word as equally different from every other and grows with the vocabulary, while an embedding gives each token a short, dense vector, stored as one row of the $V \times d$ embedding matrix $E$. Multiplying by a one-hot vector picks that row, so the embedding layer is a lookup. The rows are learned from a task such as predicting the next word, and words used in the same contexts end up pointing the same way. Similarity is measured by the cosine of the angle, which ignores the length, and the most similar words are the nearest neighbours by cosine. Users, songs and images get embeddings the same way, from a table or from a network's hidden layer. One vector per word can't tell the meanings of a word apart, so fish, an animal in one sentence and a food in another, gets a single vector between the two.

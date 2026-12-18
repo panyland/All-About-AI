@@ -8,15 +8,15 @@ stage: foundations
 draft: false
 ---
 
-A vector can be thought of just as a list of numbers. In the context of AI, those numbers are usually data, like measurements of some variable, the pixels of an image, or the meaning of one word (we will come back to this later). For example, the vector $(3, 2)$ holds two numbers, and $(1, 0, 4)$ holds three. There can be arbitrarily many numbers in one vector. 
+A vector is an ordered list of numbers. The vector $(3, 2)$ holds two numbers and $(1, 0, 4)$ holds three, and a vector can hold any number of them. In AI, the numbers are usually data, such as the measurements of a house, the pixels of an image or the meaning of a word.
 
-Geometrically, we can think of vectors as arrows in a coordinate system. Start the arrow at the origin, and the numbers (aka components) of the vector tell how far it goes along each axis. In 2D, simply put, $(3, 2)$ means 3 steps along $x$ and 2 steps along $y$.
+A vector can also be drawn as an arrow in a coordinate system. Start the arrow at the origin, and each number, called a component, says how far the arrow goes along one axis. The vector $(3, 2)$ goes 3 steps along $x$ and 2 steps along $y$.
 
 ![An arrow from the origin to the point (3, 2), with dashed lines 3 units along x and 2 units up along y](./figures/vector-3-2.svg "The numbers of the vector (3, 2) are the steps along each axis.")
 
 ## The geometric view
 
-A vector is defined only by its length and direction, not by where it is drawn. Move it anywhere without turning or stretching it, and it is still the same vector. Drawing it from the origin is just a convention that makes the numbers easy to read.
+A vector is defined only by its length and direction, not by where it is drawn. Move it anywhere without turning or stretching it, and it is still the same vector. Drawing it from the origin is a convention that makes the numbers easy to read.
 
 Two things can be done with vectors. The first is adding them. Place the start of the second arrow at the tip of the first, and the sum is the arrow from the start of the first to the tip of the second. For example, walking 3 blocks east and 2 north, and then 1 east and 3 north, takes you to the same place as walking 4 east and 5 north, so $(3, 2) + (1, 3) = (4, 5)$.
 
@@ -32,7 +32,7 @@ The same picture works in three dimensions. The vector $(1, 0, 4)$ goes 1 step a
 
 ## The algebraic view
 
-Algebraically, a vector is an ordered list of numbers, and each number is called a component. Order matters, so $(3, 2)$ and $(2, 3)$ are different vectors. A vector with $n$ components is written in bold, and often as a column:
+The arrows are one way to work with vectors, and the components are the other. The order of the components matters, so $(3, 2)$ and $(2, 3)$ are different vectors. A vector with $n$ components is written in bold, and often as a column:
 
 $$
 \mathbf{v} = \begin{pmatrix} v_1 \\ v_2 \\ \vdots \\ v_n \end{pmatrix}
@@ -40,7 +40,7 @@ $$
 
 The number of components is the dimension of the vector, so a vector with $n$ components is $n$-dimensional. The set of all such vectors is called $\mathbb{R}^n$ (the $\mathbb{R}$ stands for the real numbers), so the plane is $\mathbb{R}^2$ and 3D space is $\mathbb{R}^3$.
 
-Adding and scaling become simple rules on the components. Vectors are added component by component, and a vector is scaled by multiplying every component by the same number:
+Adding and scaling become rules on the components. Vectors are added component by component, and a vector is scaled by multiplying every component by the same number:
 
 $$
 \begin{aligned}
@@ -51,9 +51,9 @@ $$
 
 Subtraction follows from these two rules. Subtracting $\mathbf{v}$ is the same as adding $(-1)\mathbf{v}$, so vectors are subtracted component by component too. For example, $(4, 5) - (1, 3) = (3, 2)$.
 
-Components can also be negative, and a negative component means the arrow goes the negative way along that axis, so $(-2, 1)$ goes 2 steps left and 1 step up. Scaling by $-1$ simply flips the sign of every component, which is why it turns the arrow around.
+Components can also be negative, and a negative component means the arrow goes the negative way along that axis, so $(-2, 1)$ goes 2 steps left and 1 step up. Scaling by $-1$ flips the sign of every component, which is why it turns the arrow around.
 
-This is why the algebraic view matters. Arrows can only be drawn in two or three dimensions, but the rules above don't care about the number of components. A vector with 4, 100 or 10 000 components is added and scaled the same way, **even though nobody can picture it**.
+This is why the algebraic view matters. Arrows can only be drawn in two or three dimensions, but the rules above don't depend on the number of components. A vector with 4, 100 or 10 000 components is added and scaled the same way, even though nobody can picture it.
 
 The length of a vector, written $\|\mathbf{v}\|$, comes from Pythagoras. In 2D, the components are the two sides of a right triangle and the vector is the hypotenuse, so $(3, 4)$ has length $\sqrt{3^2 + 4^2} = 5$. The same formula extends to any number of components:
 
@@ -86,3 +86,7 @@ With data, it is often easier to draw only the tip of each arrow, as a point. Ea
 ![Scatter plot of 30 homes by size and age: small older apartments cluster at about 60 m² and 45 years, larger newer houses at about 140 m² and 12 years](./figures/houses-feature-space.svg "Each home is one point. Similar homes form groups.")
 
 Similar houses end up close to each other, and the distance between two points is the length of their difference vector, $\|\mathbf{u} - \mathbf{v}\|$. For example, the houses $(120, 4, 15)$ and $(110, 4, 20)$ differ by $(10, 0, -5)$, so their distance is $\sqrt{10^2 + 0^2 + 5^2} \approx 11.2$. To find the houses most similar to a given one, look for the nearest points.
+
+## Summary
+
+A vector is an ordered list of numbers, and it can be drawn as an arrow. Vectors are added component by component and scaled by multiplying every component by the same number, and these two rules work for any number of components. The length of a vector is the square root of the sum of its squared components. A table of data is a set of vectors, one per row, and each row is a point in the feature space, where the distance between two points is the length of their difference vector.

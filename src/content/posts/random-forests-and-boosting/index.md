@@ -8,7 +8,7 @@ stage: classical-ml
 draft: false
 ---
 
-Random forests and boosting both combine many decision trees into one model, called an ensemble. The [previous note](/posts/decision-trees/) ended with the weakness of a single tree: it is unstable, and a small change in the data can change the whole tree. The two methods fix this in opposite ways. A random forest grows many trees independently and averages them. Boosting grows trees one after another, and each new tree corrects what the earlier ones got wrong.
+Random forests and boosting both combine many decision trees into one model, called an ensemble. A single [decision tree](/posts/decision-trees/) is unstable, and a small change in the data can change the whole tree. The two methods fix this in opposite ways. A random forest grows many trees independently and averages them. Boosting grows trees one after another, and each new tree corrects what the earlier ones got wrong.
 
 ## Random forests
 
@@ -21,7 +21,7 @@ For a prediction, the trees vote, or for a number, their predictions are average
 
 Averaging works for the same reason a sample mean is steadier than a single value. The [standard error](/posts/sampling-and-the-law-of-large-numbers/) of a mean of $n$ independent values is $\sigma / \sqrt{n}$, so the spread shrinks as more values are averaged. Each deep tree has low bias but high variance, and averaging cancels much of the variance while keeping the low bias. The trees aren't fully independent, since they learn from the same data, and the two tricks are there to make them as different as possible.
 
-On the loan applicants from the previous note, the fully grown tree got 81.2 % of the 2,000 test applicants right. A forest of 300 fully grown trees gets 86.1 %, even though its trees on their own average only 76.8 %, since each saw only part of the data and often only one of the two features at a split. Simply put, the trees make different mistakes, and in the vote, the mistakes cancel out.
+On the 120 loan applicants that a decision tree sorted into repaid and defaulted from their income and debt payments, the fully grown tree got 81.2 % of the 2,000 test applicants right. A forest of 300 fully grown trees gets 86.1 %, even though its trees on their own average only 76.8 %, since each saw only part of the data and often only one of the two features at a split. The trees make different mistakes, and in the vote, the mistakes cancel out.
 
 On this small two-feature dataset, a well-chosen depth-3 tree did even better, with 88.5 %. Forests help most when there are many features and no obvious simple tree. They are hard to overfit, since adding more trees only makes the average steadier, and they work well with almost no tuning.
 
@@ -48,7 +48,7 @@ The first tree finds that days below −8 °C are 70 GWh above the average, so i
 
 At first, the residuals form a large U of their own, and each tree carves a few steps into it. Every tree only moves the prediction a little, so after 10 trees the test error has fallen from 33.8 to 15.6 GWh, and after 20 to 9.8. Around 47 trees it reaches its lowest point, 7.9 GWh, very close to 7.1, the day-to-day noise that no model can predict. The residuals are then scattered evenly around zero, with no pattern left to learn.
 
-Each tree on its own is a crude model, with only four flat steps. Together, dozens of them add up to a curve that follows the U closely. Simply put, each tree learns the leftovers of all the trees before it.
+Each tree on its own is a crude model, with only four flat steps. Together, dozens of them add up to a curve that follows the U closely. Each tree learns the leftovers of all the trees before it.
 
 ## Why it is called gradient boosting
 
@@ -64,16 +64,16 @@ This view is what makes the method general. For any loss with a gradient, comput
 
 ## Boosting a classifier, tree by tree
 
-For classification, the sum of the trees is a score, the log-odds of default as in [logistic regression](/posts/linear-models/), and the sigmoid turns it into a probability. With the cross-entropy loss, the negative gradient is the label, 1 for a default and 0 for a repayment, minus the predicted probability, again a residual. Simply put, it says how surprised the model is by that applicant. A defaulter predicted at 0.9 has a residual of only 0.1, and one predicted at 0.3 has 0.7.
+For classification, the sum of the trees is a score, the log-odds of default as in [logistic regression](/posts/linear-models/), and the sigmoid turns it into a probability. With the cross-entropy loss, the negative gradient is the label, 1 for a default and 0 for a repayment, minus the predicted probability, again a residual. It says how surprised the model is by that applicant. A defaulter predicted at 0.9 has a residual of only 0.1, and one predicted at 0.3 has 0.7.
 
-On the loan applicants, the chain starts with the share of defaults, 50 of 120 or 0.42, for everyone. Each tree is grown with the split search from the previous note, but fitted to the residuals, so the curves show their squared error instead of the entropy. Each leaf holds a correction to the log-odds. To keep the steps visible, the learning rate here is 0.5.
+On the loan applicants, the chain starts with the share of defaults, 50 of 120 or 0.42, for everyone. Each tree is grown with the same search over splits as a single decision tree, but fitted to the residuals, so the curves show their squared error instead of the entropy. Each leaf holds a correction to the log-odds. To keep the steps visible, the learning rate here is 0.5.
 
 <figure>
 <div class="linear-maps single"><boost-tree-plot label="Top left: the 120 loan applicants, blue for repaid and red for defaulted, over a background shaded blue to red by the predicted probability of default. Each dot's size is its residual. The first tree is grown split by split: a yellow line sweeps across each region while curves beside the plot trace the squared error of the residuals, and the best split is marked. Its splits are debt below 40 %, then income below 35k and debt below 52 %. Its four leaves show corrections such as +1.02 and −0.62, the background shifts to red above 40 % debt and to blue below, and most dots shrink. The second tree is fitted to the new residuals and isolates three low-income applicants with low debt who repaid, giving them −1.13. Below the plot, a chain reads start plus 0.5 times tree 1 plus 0.5 times tree 2 and so on. Trees 3 to 50 follow quickly, and the background turns patchy as later trees chase single applicants."></boost-tree-plot></div>
 <figcaption>Each tree is grown with the split search from the previous note, but on the residuals. Its leaf corrections join the chain, and the residuals that are left decide what the next tree looks for.</figcaption>
 </figure>
 
-The first tree finds the same structure as the single tree in the previous note, debt below 40 % and then income below 35k, and most dots shrink. The second tree no longer sees the original labels, only what is left over. The first tree raised three low-income applicants with low debt who repaid to a probability of 0.56, so the second tree isolates them and brings them down to 0.29. Each tree looks for whatever the chain still gets most wrong.
+The first tree finds the same structure as the single decision tree, debt below 40 % and then income below 35k, and most dots shrink. The second tree no longer sees the original labels, only what is left over. The first tree raised three low-income applicants with low debt who repaid to a probability of 0.56, so the second tree isolates them and brings them down to 0.29. Each tree looks for whatever the chain still gets most wrong.
 
 After 4 trees, the test accuracy reaches 87.4 %. After that, the largest residuals belong to single applicants who defaulted against the odds, and later trees start carving small regions around them. After 50 trees, the training accuracy is 100 % and the test accuracy has fallen to 82.2 %.
 
@@ -99,4 +99,4 @@ In practice, gradient-boosted trees are among the most successful methods in mac
 
 ## Summary
 
-Simply put, both methods turn many weak or unstable trees into one strong model. A random forest averages many deep trees, each grown on a bootstrap sample with random features, so their mistakes cancel out and the variance falls. Gradient boosting adds small trees one at a time, each fitted to the residuals of the trees before it, which are the negative gradient of the loss, so each tree is one step of gradient descent on the predictions. A small learning rate and early stopping keep it from overfitting, and the result is one of the strongest methods there is for tabular data.
+Both methods turn many weak or unstable trees into one strong model. A random forest averages many deep trees, each grown on a bootstrap sample with random features, so their mistakes cancel out and the variance falls. Gradient boosting adds small trees one at a time, each fitted to the residuals of the trees before it, which are the negative gradient of the loss, so each tree is one step of gradient descent on the predictions. A small learning rate and early stopping keep it from overfitting, and the result is one of the strongest methods there is for tabular data.

@@ -12,7 +12,7 @@ A diffusion model is a generative model that makes new data by starting from pur
 
 ## Why another generative model
 
-The [previous note](/posts/autoencoders/) ended with two generative models, and both have a catch. A variational autoencoder makes blurry images, because its squared-error loss rewards averaging over what the decoder is unsure of. A GAN makes sharp images, but its two networks have to be trained against each other, and that training is unstable.
+A [variational autoencoder](/posts/autoencoders/) (VAE) and a GAN are generative models too, and both have a catch. A VAE makes blurry images, because its squared-error loss rewards averaging over what the decoder is unsure of. A GAN makes sharp images, but its two networks have to be trained against each other, and that training is unstable.
 
 A diffusion model has neither problem. It is trained with one plain squared-error loss, with no second network to fight, and it still makes sharp images.
 
@@ -20,7 +20,7 @@ The idea has three parts. Take the training images and add noise to them, step b
 
 ## Adding noise
 
-The training set is a collection of images of one kind, and the model will learn to make more images of that kind. Here they are the 16×16 blob images from the autoencoder note, a dark circle or square on a white background, with pixel values from −1 (white) to 1 (black).
+The training set is a collection of images of one kind, and the model will learn to make more images of that kind. Here they are [16×16 blob images](/posts/autoencoders/#the-toy-images), each a dark circle or square on a white background, with pixel values from −1 (white) to 1 (black).
 
 Noise is added to an image in many small steps. One step does the same thing to every pixel. It makes the value slightly smaller and adds a little [normal](/posts/random-variables-and-distributions/) noise:
 
@@ -38,7 +38,7 @@ $$
 
 So the pixel keeps 99 % of its old value and gets a small random push.
 
-Why make the old value smaller, and not just add the noise? Because the image has to fade away. If noise were only added, the clean image would still be there at full strength after any number of steps, under more and more noise. Multiplying by a number just under 1 at every step makes it fade a little each time.
+Why make the old value smaller, and not only add the noise? Because the image has to fade away. If noise were only added, the clean image would still be there at full strength after any number of steps, under more and more noise. Multiplying by a number just under 1 at every step makes it fade a little each time.
 
 The two square roots are chosen so that the pixel values stay the same size while this happens. Scaling a number by $c$ scales its [variance](/posts/expectation-and-variance/) by $c^2$, and the variances of independent values [add up](/posts/sampling-and-the-law-of-large-numbers/). So if the pixel has variance 1 before the step, it has variance $(1 - \beta) + \beta = 1$ after it. The image loses exactly as much variance as the noise brings in.
 
@@ -74,7 +74,7 @@ $$
 
 Here $\epsilon_i$ is the noise that was added to pixel $i$, $\hat{\epsilon}_i$ is the network's prediction for that pixel, and $n$ is the number of pixels, 256 for these images. With only two pixels, added noise $0.6$ and $-1.2$ and predictions $0.4$ and $-0.9$, the loss would be $(0.2^2 + 0.3^2) / 2 = 0.065$. This is the same squared-error loss as in the [denoising autoencoder](/posts/autoencoders/#denoising-autoencoders), and it is the whole training objective.
 
-The animation shows five training examples, at five moments of training. Nothing in this note is actually trained. The blob images are simple enough that the best possible prediction can be computed with a formula, and the figures use it in place of a trained network. The earlier predictions in the animation are made up, mixed by hand from a random guess and that best prediction, to show what training does.
+The animation shows five training examples, at five moments of training. Nothing in this note is trained. The blob images are simple enough that the best possible prediction can be computed with a formula, and the figures use it in place of a trained network. The earlier predictions in the animation are made up, mixed by hand from a random guess and that best prediction, to show what training does.
 
 <figure>
 <div class="linear-maps single"><diffusion-train-plot label="A row of five small 16 by 16 pixel panels that appear one after another. From the left: a clean training image, a dark blob on white. Plus the added noise, shown in blue for negative and orange for positive values, marked as the label, with the step number under it. Equals the noisy image, in which the blob is partly hidden by speckle. An arrow through a box called network leads to the predicted noise. The last panel is the difference between the predicted noise and the label, and the loss is its mean square. Five examples are shown in turn: before training, early in training, midway, late in training and fully trained. Before training the predicted noise is a random pattern that has nothing to do with the added noise, the difference panel is strongly coloured and the loss is 1.92. Fully trained, the predicted noise looks like the added noise, the difference panel is almost white and the loss is 0.01."></diffusion-train-plot></div>
@@ -127,4 +127,8 @@ The network has only ever seen blob images under noise. Everything it knows abou
 
 With other training images the same recipe gives other results. Trained on photos of faces, the network learns what faces look like under noise, and the same steps turn random noise into a new face. The new face is not a copy of a training image. It is a new sample of the same kind.
 
-So far the model makes any image of the kind it was trained on, and which one comes out is left to the random start. Image generators let you ask for a particular image with a sentence, such as "a red square in the top corner". For that, the network gets the sentence as one more input next to the noisy image and the step number. A network can't read words, so the sentence first has to become a list of numbers, and how words become vectors that carry their meaning is the subject of the [next note](/posts/embeddings/). The sentence itself is given to the network [later in this stage](/posts/multimodal-models/#from-text-to-image).
+So far the model makes any image of the kind it was trained on, and which one comes out is left to the random start. Image generators let you ask for a particular image with a sentence, such as "a red square in the top corner". For that, the network gets the sentence as one more input next to the noisy image and the step number. A network can't read words, so the sentence first has to become a list of numbers, and [embeddings](/posts/embeddings/) are how words become vectors that carry their meaning. How the sentence is then given to the network is shown with [text-to-image models](/posts/multimodal-models/#from-text-to-image).
+
+## Summary
+
+A diffusion model makes new images by removing noise step by step. Noise is added to a training image in 1,000 small steps, each of which fades the image a little and keeps the pixel values the same size, until only normal noise is left. A network is trained to predict the added noise from the noisy image and the step number, with the squared error as its only loss, and the added noise is the label. Generation starts from pure noise and removes a small part of the predicted noise at each step. Removing all of it in one jump gives the blurry average of every possible image, while the small steps let the image settle on one sharp blob. The results look like the training images because those are all the network has seen under noise, and one image costs 1,000 runs of the network.

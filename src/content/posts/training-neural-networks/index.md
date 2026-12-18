@@ -15,21 +15,21 @@ Training a neural network uses a recipe that is already familiar: a forward pass
 
 Each data point has two features, $x_1$ and $x_2$, and one of two classes. Points above the wavy curve $x_2 = 0.8 \sin(2x_1)$ are class 1, and points below it are class 0. To make it realistic, 8 % of the labels are flipped at random, the noise that real data always has. So even the true curve itself gets only about 90 % of the points right (90.7 % of the training points and 90.1 % of the validation points), and a network that does better on its training points has started to learn the flipped labels.
 
-There are 150 training points and 1,000 validation points, following the [rule from earlier](/posts/overfitting-and-generalization/). The training set fits the weights, and the validation set judges every choice below. With only two features, the network's decision can also be drawn as a map, which the overfitting section below makes use of.
+There are 150 training points and 1,000 validation points. The training set fits the weights, and the [validation set](/posts/overfitting-and-generalization/) judges every choice below. With only two features, the network's decision can also be drawn as a map, which the overfitting section below makes use of.
 
 ## The first run
 
-The first network is the [multilayer perceptron](/posts/multilayer-perceptron/) from earlier, with two hidden layers of 32 ReLU neurons, 1,218 parameters in all, and a softmax output with two classes. The loss is the cross-entropy. Training uses [Adam](/posts/momentum-and-adam/) with a learning rate of 0.01 and [mini-batches](/posts/stochastic-gradient-descent/) of 32 points, so one epoch, one pass through the shuffled training set, is 5 steps.
+The first network is a [multilayer perceptron](/posts/multilayer-perceptron/) with two hidden layers of 32 ReLU neurons, 1,218 parameters in all, and a softmax output with two classes. The loss is the cross-entropy. Training uses [Adam](/posts/momentum-and-adam/) with a learning rate of 0.01 and [mini-batches](/posts/stochastic-gradient-descent/) of 32 points, so one epoch, one pass through the shuffled training set, is 5 steps.
 
 During training, two numbers are watched after every epoch, the loss on the training set and the loss on the validation set. The training loss shows whether the optimization works at all. The validation loss shows whether what the network learns carries over to new points.
 
-Before training, the loss is 0.84. A model that knew nothing and gave both classes a probability of 0.5 would have a loss of $-\ln 0.5 = 0.69$, so the random start is a little worse than an honest guess. After 200 epochs, the network classifies 84.2 % of the validation points correctly. The training loss has fallen to 0.20 but the validation loss only to 0.58, so the network already fits its own points better than new ones, a gap that comes back later in this note.
+Before training, the loss is 0.84. A model that knew nothing and gave both classes a probability of 0.5 would have a loss of $-\ln 0.5 = 0.69$, so the random start is a little worse than an honest guess. After 200 epochs, the network classifies 84.2 % of the validation points correctly. The training loss has fallen to 0.20 but the validation loss only to 0.58, so the network already fits its own points better than new ones. This gap is the start of overfitting, which is treated below.
 
 ## Preparing the inputs
 
 Both features here lie between about $-2$ and 2, which suits a network well. Suppose instead that $x_1$ had been measured in units 100 times smaller, so that it ran from $-200$ to 200. The problem is exactly the same, but the first layer's scores are now about 100 times too large for the random starting weights. The network starts with a loss of 69.7, extremely confident and mostly wrong, and after 200 epochs it gets only 77.1 % of the validation points right.
 
-The fix is to standardize each feature first, as [was done for k-nearest neighbors](/posts/k-nearest-neighbors/), subtracting its mean and dividing by its standard deviation, both computed on the training set only. With that, the same run is back to 83.8 %. Features on very different scales also make the loss bend much more sharply in some directions than in others, a [narrow valley](/posts/momentum-and-adam/), where one learning rate can't fit both directions.
+The fix is to [standardize](/posts/k-nearest-neighbors/) each feature first, subtracting its mean and dividing by its standard deviation, both computed on the training set only. With that, the same run is back to 83.8 %. Features on very different scales also make the loss bend much more sharply in some directions than in others, a [narrow valley](/posts/momentum-and-adam/), where one learning rate can't fit both directions.
 
 ## Initialization
 
@@ -43,7 +43,7 @@ The difference shows clearly in a deeper network, with five hidden layers of 64 
 
 ## The learning rate
 
-The learning rate is the most important setting in training. The reason was [shown earlier](/posts/gradient-descent/) on a simple bowl. Too small a step crawls, and too large a step overshoots and blows up. The animation shows the same thing on the first network, trained with plain SGD so that the learning rate isn't adapted along the way.
+The learning rate is the most important setting in training. In [gradient descent](/posts/gradient-descent/), too small a step crawls, and too large a step overshoots and blows up. The animation shows the same thing on the first network, trained with plain SGD so that the learning rate isn't adapted along the way.
 
 <figure>
 <div class="linear-maps single"><lr-plot label="Training loss against epoch, from 0 to 200, for three runs of the same network. With learning rate 0.001, in blue, the loss falls slowly and smoothly from 0.84 to 0.42, and validation accuracy reaches 78 percent. With learning rate 0.3, in orange, the loss drops below 0.45 within two epochs and then keeps falling with small wiggles, reaching 86 percent accuracy. With learning rate 100, in purple, the loss jumps to about 270 at once and then keeps jumping around between about 1 and 50, ending at 52 percent accuracy. The loss axis is logarithmic."></lr-plot></div>
@@ -54,11 +54,11 @@ With $\eta = 0.001$, the loss falls steadily but much too slowly. With $\eta = 0
 
 In between, a wide range works, from about 0.03 to 1 on this network. The usual way to find a good value is to try a few that are 3 to 10 times apart and keep the one with the lowest validation loss. Adam is less sensitive, since it scales each step itself, but it still has a learning rate.
 
-The learning rate doesn't have to stay fixed. As [seen with SGD](/posts/stochastic-gradient-descent/), a large step gets close quickly but then jitters around the minimum, so training usually lowers the learning rate over time, following a learning rate schedule. Large networks often also start with a short warm-up, where the learning rate grows from almost 0 over the first steps, since the gradients from the random starting weights aren't reliable yet.
+The learning rate doesn't have to stay fixed. In [SGD](/posts/stochastic-gradient-descent/), a large step gets close quickly but then jitters around the minimum, so training usually lowers the learning rate over time, following a learning rate schedule. Large networks often also start with a short warm-up, where the learning rate grows from almost 0 over the first steps, since the gradients from the random starting weights aren't reliable yet.
 
 ## Batch size
 
-The batch size decides how many points go into each gradient estimate. With plain SGD, $\eta = 0.1$ and 200 epochs, batches of 8 points (19 steps per epoch) reach 85.5 % on the validation set. Using all 150 points at once, one step per epoch, reaches only 81.0 %, because in the same 200 epochs it takes 200 steps instead of 3,800. That is the trade-off from the SGD note, noisy cheap steps against precise expensive ones.
+The batch size decides how many points go into each gradient estimate. With plain SGD, $\eta = 0.1$ and 200 epochs, batches of 8 points (19 steps per epoch) reach 85.5 % on the validation set. Using all 150 points at once, one step per epoch, reaches only 81.0 %, because in the same 200 epochs it takes 200 steps instead of 3,800. That is the trade-off of the batch size, noisy cheap steps against precise expensive ones.
 
 On a graphics card, a batch of 128 points takes about as long as a batch of 8, because the points are processed in parallel. So in practice, batches are as large as the hardware handles comfortably, and the learning rate is raised along with the batch size, since a less noisy gradient can take a bigger step.
 
@@ -77,7 +77,7 @@ The validation accuracy drops much less than the loss rises, because the network
 
 Three fixes are standard, and they can be combined.
 
-**Early stopping** keeps the weights from the epoch with the lowest validation loss. Training simply runs on for a while, and if the validation loss hasn't improved for a set number of epochs, it stops and goes back to the best weights. It costs nothing and is used almost always.
+**Early stopping** keeps the weights from the epoch with the lowest validation loss. Training runs on for a while, and if the validation loss hasn't improved for a set number of epochs, it stops and goes back to the best weights. It costs nothing and is used almost always.
 
 **Weight decay** is the [ridge penalty](/posts/regularization/), $\lambda$ times the sum of the squared weights, added to the loss. Its gradient pulls every weight a little towards zero at each step, hence the name. Small weights give gentle slopes and so a smooth function, and the border can't bend sharply around single points.
 
@@ -88,7 +88,7 @@ Three fixes are standard, and they can be combined.
 <figcaption>Dropout. Each training step uses a different random half of the hidden neurons, and prediction uses all of them.</figcaption>
 </figure>
 
-Since any neuron can disappear, no neuron can rely on one particular other neuron, and each has to learn something useful on its own. Simply put, every step trains a different smaller network, and the full network at the end acts like an average of all of them, similar to the averaged trees in a [random forest](/posts/random-forests-and-boosting/).
+Since any neuron can disappear, no neuron can rely on one particular other neuron, and each has to learn something useful on its own. Every step trains a different smaller network, and the full network at the end acts like an average of all of them, similar to the averaged trees in a [random forest](/posts/random-forests-and-boosting/).
 
 ![Four maps of the toy problem, each with the 150 training points, the dashed true curve and the network's predicted classes as blue and orange shading. No regularization, epoch 1500: the border is wavy but has bulges and small islands around wrongly labelled points, 81.3 percent validation accuracy. Early stopping, epoch 76: a smooth wave, slightly simpler than the true curve, 82.9 percent. Weight decay, epoch 1500: a smooth wave close to the true curve, 84.5 percent. Dropout, epoch 1500: a mostly smooth wave with a few small bumps, 84.6 percent](./figures/regularized-boundaries.svg "The same big network with and without regularization. Each fix keeps the border from bending around the noisy points.")
 

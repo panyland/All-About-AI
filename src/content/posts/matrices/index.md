@@ -16,7 +16,7 @@ $$
 
 Matrices are written with capital letters, and the number in row $i$ and column $j$ is written $a_{ij}$. In the matrix above, $a_{12} = 2$ and $a_{31} = 3$. A matrix with as many rows as columns is called square.
 
-Each row of a matrix is a vector, and so is each column. The matrix $A$ has three rows with 2 components each, and two columns with 3 components each. The [table of houses](/posts/vectors/) from earlier is a matrix too. It has 5 rows, one per house, and 3 columns, one per feature, so it is a $5 \times 3$ matrix.
+Each row of a matrix is a vector, and so is each column. The matrix $A$ has three rows with 2 components each, and two columns with 3 components each. A table of data is a matrix too. The [table of houses](/posts/vectors/) that lists the size, rooms and age of five houses has 5 rows, one per house, and 3 columns, one per feature, so it is a $5 \times 3$ matrix.
 
 ## Matrix times vector
 
@@ -28,7 +28,7 @@ $$
 
 A dot product needs two vectors of the same length, so the vector must have as many components as the matrix has columns. The result gets one component per row. So an $m \times n$ matrix takes a vector with $n$ components and returns a vector with $m$ components, and the $3 \times 2$ matrix above turns 2D vectors into 3D vectors.
 
-The rows also connect to [projection](/posts/the-dot-product/#projection). If every row is a unit vector, each component of the result is the length of the shadow of the vector along one row. Simply put, a matrix like that measures the vector along several directions at once, and returns one number per direction.
+The rows also connect to [projection](/posts/the-dot-product/#projection). If every row is a unit vector, each component of the result is the length of the shadow of the vector along one row. A matrix like that measures the vector along several directions at once, and returns one number per direction.
 
 The same product can be read by columns instead of rows. Multiplying $A$ by $(2, 1)$ is the same as taking 2 times the first column and adding 1 times the second column:
 
@@ -40,7 +40,7 @@ This works for any matrix, and the components of the vector tell how much of eac
 
 ## The geometric view
 
-A $2 \times 2$ matrix takes a 2D vector and returns a 2D vector, so it can be drawn as a way of moving the arrows of the plane. Take
+A $2 \times 2$ matrix takes a 2D vector and returns a 2D vector, so it can be drawn as moving the arrows of the plane. Take
 
 $$
 A = \begin{pmatrix} 2 & -1 \\ 1 & 1 \end{pmatrix}
@@ -57,7 +57,7 @@ Every other vector follows from these two. The vector $\mathbf{x} = (1, 2)$ is 1
 <figcaption>The columns of A are where (1, 0) and (0, 1) land. Every other vector, like x, moves along with them.</figcaption>
 </figure>
 
-This makes it easy to read a matrix at a glance. Look at the two columns, picture the two axis arrows moving there, and the rest of the plane follows. Some simple examples:
+This makes it easy to read a matrix at a glance. Look at the two columns, picture the two axis arrows moving there, and the rest of the plane follows. Four examples:
 
 $$
 \begin{pmatrix} 2 & 0 \\ 0 & 1 \end{pmatrix} \qquad
@@ -85,3 +85,7 @@ I = \begin{pmatrix} 1 & 0 \\ 0 & 1 \end{pmatrix}
 $$
 
 The same idea holds in any dimension. An $n \times n$ matrix has $n$ columns, and each column tells where one of the $n$ axis directions lands. In 3D that can still be pictured, and beyond that the column view still works even though nobody can draw it.
+
+## Summary
+
+A matrix is a rectangular grid of numbers, and an $m \times n$ matrix has $m$ rows and $n$ columns. Multiplying it by a vector with $n$ components gives a vector with $m$ components. Each component of the result is the dot product of one row with the vector, and the whole result is also a linear combination of the columns, with the components of the vector as the amounts. The columns of a matrix are where the axis directions land, and every other vector moves along with them. The identity matrix $I$ leaves every vector where it is.

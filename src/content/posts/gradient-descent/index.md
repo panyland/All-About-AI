@@ -8,7 +8,7 @@ stage: optimization
 draft: false
 ---
 
-Gradient descent finds a minimum by walking downhill in small steps. Start from a guess, compute the gradient, take a step against it, and repeat. This search was [described in words](/posts/optimization-problems/) earlier. This note writes it down as a rule, runs it, and looks at the one choice that decides whether it works, the size of the steps.
+Gradient descent finds a minimum by walking downhill in small steps. Start from a guess, compute the gradient, take a step against it, and repeat. This is the search that an [optimization problem](/posts/optimization-problems/) needs when it has no formula for the answer. This note writes it down as a rule, runs it, and looks at the one choice that decides whether it works, the size of the steps.
 
 ## The rule
 
@@ -22,7 +22,7 @@ Here $\theta_k$ is the guess after $k$ steps, and $\eta$ (eta) is the step size,
 
 ## One dimension first
 
-With one variable, the gradient is just the derivative. Take $f(x) = (x - 2)^2 + 1$ [seen earlier](/posts/derivatives/), whose minimum is at $x = 2$. Its derivative is $f'(x) = 2(x - 2)$. Start at $x_0 = 0$ with step size $\eta = 0.25$:
+With one variable, the gradient is the [derivative](/posts/derivatives/). Take the parabola $f(x) = (x - 2)^2 + 1$, whose minimum is at $x = 2$. Its derivative is $f'(x) = 2(x - 2)$. Start at $x_0 = 0$ with step size $\eta = 0.25$:
 
 | step $k$ | $x_k$ | $f(x_k)$ | $f'(x_k)$ |
 | ---: | ---: | ---: | ---: |
@@ -39,7 +39,7 @@ The first step is $x_1 = 0 - 0.25 \cdot (-4) = 1$. The derivative is negative, s
 
 ## Why each step goes down
 
-The derivatives and gradient notes zoomed in on a function until it looked flat, $f(\theta + \mathbf{h}) \approx f(\theta) + \nabla f \cdot \mathbf{h}$. A gradient descent step is $\mathbf{h} = -\eta \nabla f$, so
+Zoomed in close enough, a function [looks flat](/posts/partial-derivatives-and-the-gradient/#the-gradient), $f(\theta + \mathbf{h}) \approx f(\theta) + \nabla f \cdot \mathbf{h}$. A gradient descent step is $\mathbf{h} = -\eta \nabla f$, so
 
 $$
 f(\theta - \eta \nabla f) \approx f(\theta) - \eta \, \nabla f \cdot \nabla f = f(\theta) - \eta \, \|\nabla f\|^2
@@ -69,7 +69,7 @@ So gradient descent converges only if $\eta < 2/a$. A sharper bend needs a small
 
 With several variables, the function bends differently in different directions, and the eigenvalues of the Hessian are those curvatures. The step size is the same in every direction, so the sharpest bend, the largest eigenvalue, sets the limit, $\eta < 2/\lambda_{\max}$. The flattest direction, the smallest eigenvalue, then gets the smallest factor of progress per step and decides how long the search takes.
 
-The animation shows this on the bowl $f(x, y) = x^2 + 3y^2$ from the gradient note. Its Hessian has eigenvalues 2 and 6, so the limit is $\eta < 2/6 \approx 0.33$. With $\eta = 0.02$ the search crawls, with $0.12$ it walks straight to the bottom, with $0.3$ it zig-zags across the steep $y$ direction, and with $0.36$ the zig-zag grows until it flies off the bowl.
+The animation shows this on the bowl $f(x, y) = x^2 + 3y^2$. Its Hessian has eigenvalues 2 and 6, so the limit is $\eta < 2/6 \approx 0.33$. With $\eta = 0.02$ the search crawls, with $0.12$ it walks straight to the bottom, with $0.3$ it zig-zags across the steep $y$ direction, and with $0.36$ the zig-zag grows until it flies off the bowl.
 
 <figure>
 <div class="linear-maps single">
@@ -80,9 +80,9 @@ The animation shows this on the bowl $f(x, y) = x^2 + 3y^2$ from the gradient no
 
 ## A real problem
 
-The line fit through $(0, 1)$, $(1, 2)$, $(2, 2)$ and $(3, 4)$ has the sum of squared misses $f(c, m)$ as its objective. The normal equations solved it with a formula, but gradient descent can solve it without one, which is what it would have to do if there were no formula.
+The line fit through $(0, 1)$, $(1, 2)$, $(2, 2)$ and $(3, 4)$ has the sum of squared misses $f(c, m)$ as its objective. The normal equations solve it with a formula, but gradient descent can solve it without one.
 
-The gradient comes from the partial derivatives of the four squared misses, and it can be written as $2A^T(A\theta - \mathbf{b})$ with the matrix $A$ of [least squares](/posts/least-squares/). At the start $\theta_0 = (0, 0)$, it is $(-18, -36)$. The convexity note found the Hessian's eigenvalues to be 33.6 and 2.4, so the limit is $\eta < 2/33.6 \approx 0.06$. With $\eta = 0.05$:
+The gradient comes from the partial derivatives of the four squared misses, and it can be written as $2A^T(A\theta - \mathbf{b})$ with the matrix $A$ of [least squares](/posts/least-squares/). At the start $\theta_0 = (0, 0)$, it is $(-18, -36)$. The [Hessian](/posts/convexity/#least-squares-is-convex) of $f$ has eigenvalues 33.6 and 2.4, so the limit is $\eta < 2/33.6 \approx 0.06$. With $\eta = 0.05$:
 
 | step | $c$ | $m$ | $f(c, m)$ |
 | ---: | ---: | ---: | ---: |
@@ -102,11 +102,11 @@ The step size 0.06 is only a little over the limit, and the search slowly blows 
 
 ## When to stop
 
-Gradient descent never reaches the minimum exactly. Each step only shrinks the distance by a factor, so there is always a little left. In practice the search stops when the gradient is nearly zero, for example when its length is below 0.001, or when $f$ hardly changes from one step to the next, or simply after a fixed number of steps.
+Gradient descent never reaches the minimum exactly. Each step only shrinks the distance by a factor, so there is always a little left. In practice the search stops when the gradient is nearly zero, for example when its length is below 0.001, or when $f$ hardly changes from one step to the next, or after a fixed number of steps.
 
 ## When the function isn't convex
 
-Gradient descent only sees the slope where it stands. On a convex function that is enough, because downhill always leads to the global minimum. On the curve $\theta^4 - 4\theta^2 + \theta$ from the optimization problems note, it isn't.
+Gradient descent only sees the slope where it stands. On a convex function that is enough, because downhill always leads to the global minimum. On the [curve with two valleys](/posts/optimization-problems/#local-and-global-minima), $\theta^4 - 4\theta^2 + \theta$, it isn't.
 
 ![The curve θ⁴ − 4θ² + θ with two runs of gradient descent. One starts at θ = 0 and goes left, down into the deep valley at θ ≈ −1.47. The other starts at θ = 0.3 and goes right, into the shallower valley at θ ≈ 1.35](./figures/two-starts.svg "Two starts only 0.3 apart end in different valleys. Gradient descent finds the bottom of whichever valley it starts in.")
 
@@ -114,4 +114,4 @@ Started at $\theta = 0$, the slope is $f'(0) = 1$, so the search goes left and e
 
 ## Summary
 
-Simply put, gradient descent repeats $\theta_{k+1} = \theta_k - \eta \nabla f(\theta_k)$, a step downhill whose length follows the slope. A small enough step always lowers $f$. On a curve with curvature $a$, each step multiplies the distance to the minimum by $1 - \eta a$, so the step size must stay below $2/a$, and with several variables, below $2/\lambda_{\max}$ of the Hessian. The flattest direction decides how long it takes. On a convex function such as least squares, it finds the global minimum from any start. On other functions, it finds the bottom of the valley it starts in.
+Gradient descent repeats $\theta_{k+1} = \theta_k - \eta \nabla f(\theta_k)$, a step downhill whose length follows the slope. A small enough step always lowers $f$. On a curve with curvature $a$, each step multiplies the distance to the minimum by $1 - \eta a$, so the step size must stay below $2/a$, and with several variables, below $2/\lambda_{\max}$ of the Hessian. The flattest direction decides how long it takes. On a convex function such as least squares, it finds the global minimum from any start. On other functions, it finds the bottom of the valley it starts in.

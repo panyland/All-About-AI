@@ -12,9 +12,9 @@ Momentum and adaptive step sizes are two changes to gradient descent that help i
 
 ## Narrow valleys
 
-Take the bowl $f(x, y) = x^2 + 25y^2$, with its minimum at $(0, 0)$. Its Hessian has eigenvalues 2 and 50, so across the valley, in the $y$ direction, it bends 25 times as sharply as along it. The contour lines are long, thin ellipses.
+Take the bowl $f(x, y) = x^2 + 25y^2$, with its minimum at $(0, 0)$. Its [Hessian](/posts/convexity/#the-hessian) has eigenvalues 2 and 50, so across the valley, in the $y$ direction, it bends 25 times as sharply as along it. The contour lines are long, thin ellipses.
 
-The ratio of the largest to the smallest eigenvalue is called the condition number, $\kappa = \lambda_{\max} / \lambda_{\min}$. It says how narrow the valley is. A round bowl has $\kappa = 1$, this one has $\kappa = 25$, and the four-point line fit from the gradient descent note had $33.6 / 2.4 \approx 14$.
+The ratio of the largest to the smallest eigenvalue is called the condition number, $\kappa = \lambda_{\max} / \lambda_{\min}$. It says how narrow the valley is. A round bowl has $\kappa = 1$, this one has $\kappa = 25$, and the four-point line fit that [gradient descent](/posts/gradient-descent/#a-real-problem) solved had $33.6 / 2.4 \approx 14$.
 
 Gradient descent can't use a step size above $2/\lambda_{\max} = 0.04$ here, or the steps across the valley blow up. With $\eta = 0.038$, just under the limit, each step multiplies the distance across the valley by $1 - 0.038 \cdot 50 = -0.9$, a zig-zag that barely shrinks, and the distance along the valley by $1 - 0.038 \cdot 2 = 0.924$, which is slow. Starting from $(-3, 0.7)$, where $f = 21.25$, gradient descent needs 44 steps to get $f$ below 0.01.
 
@@ -28,13 +28,13 @@ $$
 v_{k+1} = \beta \, v_k + \nabla f(\theta_k), \qquad \theta_{k+1} = \theta_k - \eta \, v_{k+1}
 $$
 
-The number $\beta$ between 0 and 1 says how much of the old direction is kept, typically 0.8 or 0.9. With $\beta = 0$, it is plain gradient descent. Simply put, the steps behave like a heavy ball rolling down the valley. It doesn't turn the moment the slope changes, because it carries speed from before.
+The number $\beta$ between 0 and 1 says how much of the old direction is kept, typically 0.8 or 0.9. With $\beta = 0$, it is plain gradient descent. The steps behave like a heavy ball rolling down the valley. It doesn't turn the moment the slope changes, because it carries speed from before.
 
 The running sum treats the two directions differently. Along the valley, the gradient points the same way step after step, so the terms add up. If the gradient stayed at 1, $v$ would grow to $1 + \beta + \beta^2 + \dots = 1/(1 - \beta)$, which is 5 for $\beta = 0.8$. Across the valley, the gradient flips sign with every zig-zag, so the terms mostly cancel, and $v$ stays at about half the size of a single gradient.
 
 So momentum makes the steps along the valley about 5 times longer, while it calms the zig-zag across it. On the narrow bowl, with $\eta = 0.03$ and $\beta = 0.8$, it gets $f$ below 0.01 in 34 steps, against 44 for gradient descent. The gain grows with the condition number. With well-chosen $\eta$ and $\beta$, gradient descent needs steps in proportion to $\kappa$, momentum only in proportion to $\sqrt{\kappa}$, so for $\kappa = 10\,000$ the difference is a factor of 100.
 
-Momentum also helps with [stochastic gradient descent](/posts/stochastic-gradient-descent/). $v$ is a running average of past gradients, and averaging noisy batch gradients cancels part of the noise, the same way the zig-zag cancels.
+Momentum also helps with [stochastic gradient descent](/posts/stochastic-gradient-descent/). $v$ adds up past gradients, and in a sum of noisy batch gradients part of the noise cancels, the same way the zig-zag cancels.
 
 ## Adaptive step sizes
 
@@ -50,7 +50,7 @@ Here $g_k$ is one component of the gradient, and $\sqrt{s}$ is roughly its typic
 
 At the start $(-3, 0.7)$, the gradient is $(-6, 35)$. Gradient descent with $\eta = 0.038$ steps by $(0.23, -1.33)$, almost straight across the valley. After dividing each component by its own size, the step is $\eta \cdot (1, -1)$, which points much more along the valley. In effect, the scaling makes the narrow valley look round.
 
-One honest limit is that the scaling works one parameter at a time. It fits valleys that line up with the parameters, like this one. If the valley runs diagonally, the steep and flat directions are mixes of $x$ and $y$, and scaling $x$ and $y$ separately helps much less.
+One limit is that the scaling works one parameter at a time. It fits valleys that line up with the parameters, like this one. If the valley runs diagonally, the steep and flat directions are mixes of $x$ and $y$, and scaling $x$ and $y$ separately helps much less.
 
 ## Adam
 
@@ -91,4 +91,4 @@ None of the three is best everywhere. The settings here were picked by hand for 
 
 ## Summary
 
-Simply put, a narrow valley, with a large condition number $\kappa = \lambda_{\max}/\lambda_{\min}$, forces gradient descent into small steps, and it then needs a number of steps in proportion to $\kappa$. Momentum adds up past gradients, so steps along the valley grow and the zig-zag across it cancels. Adaptive step sizes divide each parameter's gradient by its typical size, so every parameter moves by about $\eta$, and the valley looks round. Adam combines both, with a correction for the first steps, and its step size is easy to choose, which makes it the usual default.
+A narrow valley, with a large condition number $\kappa = \lambda_{\max}/\lambda_{\min}$, forces gradient descent into small steps, and it then needs a number of steps in proportion to $\kappa$. Momentum adds up past gradients, so steps along the valley grow and the zig-zag across it cancels. Adaptive step sizes divide each parameter's gradient by its typical size, so every parameter moves by about $\eta$, and the valley looks round. Adam combines both, with a correction for the first steps, and its step size is easy to choose, which makes it the usual default.

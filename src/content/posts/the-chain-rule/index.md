@@ -8,7 +8,7 @@ stage: foundations
 draft: false
 ---
 
-The chain rule tells us how to take the derivative of one function applied after another. Previously we called this composition. First $g$ turns $x$ into $u = g(x)$, then $f$ turns $u$ into $y = f(u)$, and together they make $y = f(g(x))$. The [previous note](/posts/derivatives/) showed how to find the derivative of a single function. The question now is what the derivative of the whole chain is.
+The chain rule gives the [derivative](/posts/derivatives/) of one function applied after another, which is called [composition](/posts/functions/). First $g$ turns $x$ into $u = g(x)$, then $f$ turns $u$ into $y = f(u)$, and together they make $y = f(g(x))$. The derivative of each function alone is known, and the question is what the derivative of the whole chain is.
 
 The answer comes from thinking of derivatives as rates. Say $g$ changes 3 times as fast as its input, so a small step in $x$ moves $u$ three times as far. And say $f$ changes 2 times as fast as its input, so a small step in $u$ moves $y$ twice as far. Then a small step in $x$ moves $u$ three times as far, and that moves $y$ twice as far again, so $y$ moves $3 \times 2 = 6$ times as far as $x$. The rates multiply.
 
@@ -37,9 +37,9 @@ It reads as if the $du$ cancels like in a fraction. That is not a proof, since $
 
 ## Why the rates multiply
 
-The derivative came with the idea of [zooming in](/posts/derivatives/). Close enough to a point, a smooth function looks like a straight line, and its derivative is the slope of that line. So near $x$, $g$ acts like "multiply a small step by $g'(x)$", and near $u = g(x)$, $f$ acts like "multiply a small step by $f'(u)$". Doing one after the other multiplies the step by both slopes, which is exactly what the figure shows.
+The reason is [zooming in](/posts/derivatives/). Close enough to a point, a smooth function looks like a straight line, and its derivative is the slope of that line. So near $x$, $g$ acts like "multiply a small step by $g'(x)$", and near $u = g(x)$, $f$ acts like "multiply a small step by $f'(u)$". Doing one after the other multiplies the step by both slopes, which is exactly what the figure shows.
 
-This is the same idea as the [matrix product](/posts/linear-transformations/), where applying $B$ and then $A$ was the single transformation $AB$. Here each "matrix" is just one number, a slope, and applying one slope after another multiplies them.
+This is the same idea as the [matrix product](/posts/linear-transformations/), where applying $B$ and then $A$ is the single transformation $AB$. Here each "matrix" is one number, a slope, and applying one slope after another multiplies them.
 
 ## Examples
 
@@ -67,4 +67,4 @@ Take $y = e^{(3x + 1)^2}$ at $x = 0$. It has three links, multiplying by 3 and a
 
 Multiplying the slopes gives $3 \cdot 2 \cdot 2.718 \approx 16.3$. The slope of each link depends on the value going into it, which is why the forward pass comes first.
 
-This works however long the chain is. A function built from a hundred simple steps is differentiated the same way, with one forward pass to get the values then one slope per step, all multiplied together. Simply put, the derivative of a chain is the product of the derivatives of its links.
+This works however long the chain is. A function built from a hundred simple steps is differentiated the same way, with one forward pass to get the values then one slope per step, all multiplied together. The derivative of a chain is the product of the derivatives of its links.

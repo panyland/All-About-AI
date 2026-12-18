@@ -8,7 +8,7 @@ stage: classical-ml
 draft: false
 ---
 
-Principal component analysis (PCA) describes data with fewer features while keeping as much of its variation as possible. Like [k-means](/posts/k-means-clustering/), it works without labels, but where k-means looked for groups of similar examples, PCA looks for the few directions along which the examples differ most. It is dimension reduction, a way to change how the data is described, usually as a step before another method.
+Principal component analysis (PCA) describes data with fewer features while keeping as much of its variation as possible. Like [k-means](/posts/k-means-clustering/), it works without labels, but where k-means looks for groups of similar examples, PCA looks for the few directions along which the examples differ most. It is dimension reduction: it changes how the data is described, usually as a step before another method.
 
 ## Why fewer dimensions
 
@@ -27,19 +27,19 @@ Describing each student with one number means choosing a line through the middle
 <figcaption>The line that keeps the most variance along it also leaves the shortest distances to it. The two always add up to the same total.</figcaption>
 </figure>
 
-The bar shows the trade. The variance of the red points along the line is what is kept, and the mean squared length of the grey segments is what is lost. For every point, the segment, its projection and its distance from the centre form a right triangle, so by Pythagoras, kept and lost always add up to the same total, here 429. Keeping the most variance and losing the least are therefore the same goal.
+The bar shows the trade. The variance of the red points along the line is what is kept, and the mean squared length of the grey segments is what is lost. For every point, the segment, its projection and its distance from the centre form a right triangle, so by Pythagoras, kept and lost always add up to the same total, here 429. So keeping the most variance and losing the least are the same goal.
 
 Across the cloud, the line keeps only 9 % of the variance. Along the tilt it keeps 91 %, and this best direction is the first principal component, PC1. The second, PC2, is perpendicular to it and holds the remaining 9 %.
 
 ## Finding the directions
 
-This problem was [already solved](/posts/constrained-optimization/). The variance along a direction $\mathbf{u}$ of length 1 is $\mathbf{u} \cdot \Sigma \mathbf{u}$, with the covariance matrix $\Sigma$, and maximizing it with a Lagrange multiplier gives $\Sigma \mathbf{u} = \lambda \mathbf{u}$. So the principal components are the [eigenvectors](/posts/eigenvectors-and-eigenvalues/) of the covariance matrix, and each eigenvalue is the variance along its eigenvector. The covariance matrix is symmetric, so the eigenvectors are perpendicular to each other.
+Finding that direction is a [constrained optimization](/posts/constrained-optimization/) problem. The variance along a direction $\mathbf{u}$ of length 1 is $\mathbf{u} \cdot \Sigma \mathbf{u}$, with the covariance matrix $\Sigma$, and maximizing it with a Lagrange multiplier gives $\Sigma \mathbf{u} = \lambda \mathbf{u}$. So the principal components are the [eigenvectors](/posts/eigenvectors-and-eigenvalues/) of the covariance matrix, and each eigenvalue is the variance along its eigenvector. The covariance matrix is symmetric, so the eigenvectors are perpendicular to each other.
 
 For the students, the covariance matrix has variances 235.2 for maths and 193.7 for physics, and a covariance of 172.9. Its eigenvalues are 388.6 and 40.2, which add up to the total 428.8, and 388.6 / 428.8 = 91 %. The first eigenvector, $(0.75, 0.66)$, weights both scores about equally, so PC1 is roughly the average score, a measure of overall ability. The second, $(0.66, -0.75)$, is maths minus physics, which says whether a student leans towards one or the other.
 
 The full recipe for $d$ features is:
 
-1. Subtract the mean of each feature, so the cloud is centred at the origin. Standardize the features too if they are in different units, as the covariance note warned.
+1. Subtract the mean of each feature, so the cloud is centred at the origin. Standardize the features too if they are [in different units](/posts/covariance-and-correlation/).
 2. Compute the covariance matrix and its eigenvectors, sorted by eigenvalue from largest to smallest.
 3. Keep the first $k$ eigenvectors as the columns of a matrix $V_k$, and describe each point by its $k$ coordinates along them:
 
@@ -51,7 +51,7 @@ The share of the variance kept is the sum of the first $k$ eigenvalues divided b
 
 ## Handwritten digits
 
-The [handwritten digits](/posts/k-nearest-neighbors/) from earlier show what PCA does in high dimensions. Each image is 8×8 pixels, so it is a point in 64 dimensions, and the 1,797 images give a 64 × 64 covariance matrix.
+The [handwritten digits](/posts/k-nearest-neighbors/) that kNN read show what PCA does in high dimensions. Each image is 8×8 pixels, so it is a point in 64 dimensions, and the 1,797 images give a 64 × 64 covariance matrix.
 
 The first two components keep 29 % of the variance, which is enough for a picture. Projecting every image onto them gives a 2D map:
 
@@ -83,4 +83,4 @@ PCA builds new features from the data, but only straight combinations of the old
 
 ## Summary
 
-Simply put, PCA replaces many correlated features with a few new ones, the directions along which the data varies most. Keeping the most variance along a direction is the same as losing the least distance to it, by Pythagoras, and the best directions are the eigenvectors of the covariance matrix, with the eigenvalues as their variances. The number of components is chosen by the share of variance kept, or by what the reduced data is for. PCA is linear, ignores labels and depends on units, so the features it builds are only straight mixes of the ones it was given.
+PCA replaces many correlated features with a few new ones, the directions along which the data varies most. Keeping the most variance along a direction is the same as losing the least distance to it, by Pythagoras, and the best directions are the eigenvectors of the covariance matrix, with the eigenvalues as their variances. The number of components is chosen by the share of variance kept, or by what the reduced data is for. PCA is linear, ignores labels and depends on units, so the features it builds are only straight mixes of the ones it was given.

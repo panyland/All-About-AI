@@ -8,7 +8,7 @@ stage: llms-agents
 draft: false
 ---
 
-Retrieval-augmented generation (RAG) is a way to give a language model text it was never trained on. Before the model answers, a search finds the passages that fit the question in a collection of documents, and they are placed into the model's context. Retrieval means fetching those passages, and the generation is augmented, which means extended, with them.
+Retrieval-augmented generation (RAG) gives a language model text it was never trained on. Before the model answers, a search finds the passages that fit the question in a collection of documents, and they are placed into the model's context. Retrieval means fetching those passages, and the generation is augmented, which means extended, with them.
 
 It is needed because a language model knows only two things, what is in its weights and what is in its [context](/posts/in-context-learning/#the-system-prompt-and-the-context). From here on in this stage the weights stay as they are, and each note adds something around the model.
 
@@ -16,7 +16,7 @@ It is needed because a language model knows only two things, what is in its weig
 
 The weights hold what was in the training text. They don't hold anything that happened after the text was collected, and they don't hold anything that was never public, such as a company's own documents or a person's notes.
 
-Take a few notes about three pets, written in the toy language. One of them says that Mila, a cat, eats fish. No model was trained on these notes, so a question about them gets a guess:
+Take a few notes about three pets, written in the [toy language](/posts/embeddings/), a made-up language of a few animals, foods and verbs. One of them says that Mila, a cat, eats fish. No model was trained on these notes, so a question about them gets a guess:
 
 ```
 <user> what does mila eat ? <assistant> mila eats meat . <end>
@@ -41,7 +41,7 @@ With one note this is easy. A real collection can be thousands of documents, far
 
 The search has to go by meaning. A question rarely uses the same words as the passage that answers it, so looking for matching words isn't enough.
 
-The tool is the [text encoder](/posts/multimodal-models/#tying-images-to-words) that turned a caption into a vector, a transformer that turns a text into one vector. There it was trained on pairs of an image and its caption. Here it is trained the same [contrastive](/posts/multimodal-models/#the-loss) way on pairs of texts that belong together, such as a question and a passage that answers it. Afterwards, texts about the same thing get vectors that point the same way.
+The tool is the [text encoder](/posts/multimodal-models/#tying-images-to-words) that turned a caption into a vector, a transformer that turns a text into one vector. For images, it was trained on pairs of an image and its caption. Here it is trained the same [contrastive](/posts/multimodal-models/#the-loss) way on pairs of texts that belong together, such as a question and a passage that answers it. Afterwards, texts about the same thing get vectors that point the same way.
 
 The documents are prepared once, before any question is asked. They are cut into short pieces called chunks, each about a paragraph long. A whole document as one vector would blur everything it talks about into one direction, and a whole document would also take up too much of the context. Each chunk goes through the encoder, and its vector is stored next to its text. A store built for this, which can quickly find the vectors nearest to a given one, is called a vector database.
 
@@ -58,7 +58,7 @@ Here the notes make six chunks. Their vectors have length 1 and two dimensions, 
 
 When the question comes in, the same encoder turns it into a vector too. Its [cosine similarity](/posts/embeddings/#cosine-similarity) with every chunk is computed, and the $k$ chunks with the highest values are taken, here $k = 2$. This is the search of [k-nearest neighbors](/posts/k-nearest-neighbors/), with chunks in the place of training examples.
 
-Check chunk 1. The question's vector is $(0.50, 0.87)$ and the chunk's is $(0.31, 0.95)$. Both have length 1, so the cosine similarity is just the dot product:
+Check chunk 1. The question's vector is $(0.50, 0.87)$ and the chunk's is $(0.31, 0.95)$. Both have length 1, so the cosine similarity is the dot product:
 
 $$
 0.50 \cdot 0.31 + 0.87 \cdot 0.95 = 0.155 + 0.827 = 0.98

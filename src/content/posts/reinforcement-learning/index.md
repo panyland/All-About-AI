@@ -10,7 +10,7 @@ draft: false
 
 In reinforcement learning, an agent learns by acting in an environment and getting rewards for what it does. Nobody tells it the correct action. It only finds out, sometimes much later, how well things went, and it has to work out from that which of its actions were good.
 
-The [language model](/posts/large-language-models/#limits) of the previous stage predicts text but never acts, and its training only ever said which token came next, never whether an answer was any good. Reinforcement learning is how a system learns from that kind of feedback, the outcome of what it does.
+A [language model](/posts/large-language-models/#limits) predicts text but never acts, and its training only ever said which token came next, never whether an answer was any good. Reinforcement learning is how a system learns from that kind of feedback, the outcome of what it does.
 
 Learning from rewards is an idea of its own, older than deep learning, and on its own it works with plain tables. Modern reinforcement learning almost always uses a neural network as the policy, the part that chooses the actions, and that combination is called deep reinforcement learning. The rewards say what is worth doing, and the network, trained with [backpropagation](/posts/backpropagation/) and gradient descent like every other network in these notes, does the learning.
 
@@ -28,7 +28,7 @@ The loop repeats. One run from a start until the end, for example one game from 
 
 ## A toy world
 
-The example for this note is a 5 by 5 grid. The agent starts in the bottom-left corner, marked S. In every state, it can take one of four actions, move up, right, down or left. A move into the edge leaves it where it is. The state is simply the cell it stands in, so there are 25 states.
+The example for this note is a 5 by 5 grid. The agent starts in the bottom-left corner, marked S. In every state, it can take one of four actions, move up, right, down or left. A move into the edge leaves it where it is. The state is the cell it stands in, so there are 25 states.
 
 ![A 5 by 5 grid. The bottom-left cell is marked S. The top-right cell is shaded blue and marked plus 1. The cell below and to the left of it, in the second row and fourth column, is shaded orange and marked minus 1. A purple line runs from S straight up the left edge and then right along the top row to the plus 1 cell](./figures/grid-world.svg "The grid world. The goal (+1) is in the top-right corner and the pit (−1) diagonally below it. The purple line is one of the shortest routes, 8 steps long.")
 
@@ -44,7 +44,7 @@ $$
 G_t = r_{t+1} + \gamma r_{t+2} + \gamma^2 r_{t+3} + \dots = \sum_{k=0}^{T-t-1} \gamma^k \, r_{t+k+1}
 $$
 
-Here $T$ is the step at which the episode ends. With $\gamma = 1$, the return is just the sum of the rewards. With a smaller $\gamma$, a reward now is worth more than the same reward later, so the agent prefers to get it soon. Simply put, the discount turns "eventually" into "the sooner the better".
+Here $T$ is the step at which the episode ends. With $\gamma = 1$, the return is the sum of the rewards. With a smaller $\gamma$, a reward now is worth more than the same reward later, so the discount turns "eventually" into "the sooner the better".
 
 This note uses $\gamma = 0.95$. On a shortest route, the first 7 steps cost 0.01 each and the 8th reaches the goal, so the return from the start is
 
@@ -84,7 +84,7 @@ $$
 \nabla J = \sum_\tau \nabla P(\tau) \, G(\tau) = \sum_\tau P(\tau) \, \nabla \ln P(\tau) \, G(\tau) = E\big[\, G(\tau) \, \nabla \ln P(\tau) \,\big]
 $$
 
-The result is an expected value again, so it can be estimated by simply running episodes and averaging, as in [stochastic gradient descent](/posts/stochastic-gradient-descent/).
+The result is an expected value again, so it can be estimated by running episodes and averaging, as in [stochastic gradient descent](/posts/stochastic-gradient-descent/).
 
 The probability of an episode is a product of the policy's choices and the environment's answers, where $p(s_{t+1} \mid s_t, a_t)$ is the probability that the environment moves to $s_{t+1}$:
 
@@ -102,7 +102,7 @@ Read it as a rule. $\nabla \ln \pi(a_t \mid s_t)$ is the direction in which the 
 
 For the softmax, this direction is easy. The derivative of $\ln \pi(a \mid s)$ with respect to the score $z_{s,b}$ is $1 - \pi(b \mid s)$ for the action that was taken, $b = a$, and $-\pi(b \mid s)$ for the others. It is the classifier's gradient for the [cross-entropy](/posts/entropy/) with the sign flipped, with the action the agent happened to take as the label, and scaled by the return.
 
-Simply put, the agent treats its own actions as if they were the right answers, and learns from them more strongly the better things went. The algorithm is called REINFORCE:
+The agent treats its own actions as if they were the right answers, and learns from them more strongly the better things went. The algorithm is called REINFORCE:
 
 1. Run one episode with the current policy and record the states, actions and rewards.
 2. Compute the return $G_t$ for every step.
@@ -164,7 +164,7 @@ The learning rate decides how fast the policy becomes sure. With $\eta = 0.5$, 1
 
 The run on the right shows the trap. Its first episode wandered until the 50-step limit, and that one large step made the move down at the start almost certain. Moving down into the wall leaves the agent where it is. The second episode still got away from the start, by chance, and fell into the pit, which made the move down even more certain. From the third episode on, every episode is 50 steps of bumping into the wall, with a return of −0.18. It never reached the goal in 500 episodes.
 
-The fix is to keep exploring for longer, with a smaller learning rate, or by adding a reward for spread-out probabilities, a high [entropy](/posts/entropy/), so that the policy only becomes sure once it has seen enough. Simply put, an agent that stops trying new things too early is stuck with whatever it found first.
+The fix is to keep exploring for longer, with a smaller learning rate, or by adding a reward for spread-out probabilities, a high [entropy](/posts/entropy/), so that the policy only becomes sure once it has seen enough. An agent that stops trying new things too early is stuck with whatever it found first.
 
 ## From a table to a policy network
 
@@ -180,7 +180,7 @@ Both were trained for 4,000 episodes, and then each followed its most likely mov
 
 The table has no scores at all for the unseen goals, so all four moves stay at 0.25. The network never stored anything about these goals either, but it didn't learn a list of states. It learned a function of the 4 numbers, roughly "move so that the difference between the positions shrinks", and that works for any goal.
 
-Simply put, a table memorizes, and a network [generalizes](/posts/overfitting-and-generalization/). States that look alike get similar actions, including states the agent has never been in.
+A table memorizes, and a network [generalizes](/posts/overfitting-and-generalization/). States that look alike get similar actions, including states the agent has never been in.
 
 ## Deep reinforcement learning
 

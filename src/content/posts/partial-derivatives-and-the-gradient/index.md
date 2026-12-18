@@ -8,7 +8,7 @@ stage: foundations
 draft: false
 ---
 
-[Derivatives](/posts/derivatives/) so far were about functions of one number. But many functions take several numbers in, like the [bowl](/posts/functions/) from earlier,
+A [derivative](/posts/derivatives/) says how fast a function of one number changes. But many functions take several numbers in, like the [bowl](/posts/functions/)
 
 $$
 f(x, y) = x^2 + 3y^2
@@ -18,7 +18,7 @@ Its graph is a surface over the $x$–$y$ plane, steeper in the $y$ direction th
 
 ## Partial derivatives
 
-The simplest way to start is to move along one axis at a time. Hold $y$ fixed, so that $f$ becomes an ordinary function of $x$ alone, and take its derivative as in the derivatives note. This is the partial derivative of $f$ with respect to $x$, written $\frac{\partial f}{\partial x}$, with a curly $\partial$ to show that the other variables are held still.
+The simplest way to start is to move along one axis at a time. Hold $y$ fixed, so that $f$ becomes an ordinary function of $x$ alone, and take its ordinary derivative. This is the partial derivative of $f$ with respect to $x$, written $\frac{\partial f}{\partial x}$, with a curly $\partial$ to show that the other variables are held still.
 
 For $f(x, y) = x^2 + 3y^2$, holding $y$ fixed makes $3y^2$ a constant, whose derivative is 0, so
 
@@ -30,7 +30,7 @@ At the point $(1, 1)$, these are 2 and 6. Moving a small step in the $x$ directi
 
 ![A bowl-shaped surface f = x² + 3y², with the curve where y = 1 highlighted, and the tangent line with slope 2 at the point (1, 1)](./figures/surface-slice.svg "Holding y = 1 fixed cuts the surface along a curve. The partial derivative with respect to x is the slope of that curve, 2 at the point (1, 1).")
 
-The rules from the derivatives note work as before, as long as the other variables are treated as constants. For $f(x, y) = x^2 y + y$, the partial derivative with respect to $x$ is $2xy$, and with respect to $y$ it is $x^2 + 1$.
+The rules for derivatives work as before, as long as the other variables are treated as constants. For $f(x, y) = x^2 y + y$, the partial derivative with respect to $x$ is $2xy$, and with respect to $y$ it is $x^2 + 1$.
 
 ## The gradient
 
@@ -42,7 +42,7 @@ $$
 
 For $f(x, y) = x^2 + 3y^2$, $\nabla f = (2x, 6y)$, so at $(1, 1)$ the gradient is $(2, 6)$. Like the derivative, the gradient is different at every point, so it can be drawn as a small arrow at each point of the plane.
 
-The gradient plays the same role as the derivative did when zooming in. Near a point, a small step $\mathbf{h} = (h_1, h_2)$ changes $f$ by about $\frac{\partial f}{\partial x} h_1 + \frac{\partial f}{\partial y} h_2$, which is a [dot product](/posts/the-dot-product/):
+The gradient plays the same role as the derivative does when zooming in. Near a point, a small step $\mathbf{h} = (h_1, h_2)$ changes $f$ by about $\frac{\partial f}{\partial x} h_1 + \frac{\partial f}{\partial y} h_2$, which is a [dot product](/posts/the-dot-product/):
 
 $$
 f(\mathbf{x} + \mathbf{h}) \approx f(\mathbf{x}) + \nabla f \cdot \mathbf{h}
@@ -74,4 +74,4 @@ So the gradient always crosses the contour lines at a right angle, and it is lon
 
 Nothing here depends on there being only two variables. A function of $n$ numbers, $f: \mathbb{R}^n \to \mathbb{R}$, has $n$ partial derivatives, one for each variable, and its gradient is a vector with $n$ components. A function of 1000 variables has a gradient with 1000 components, and it still points in the direction where the function grows fastest, even though nobody can draw it.
 
-Simply put, the gradient is the derivative for functions of many variables. It is a vector that points straight uphill, its length says how steep the climb is, and its dot product with any step says how much the function changes along that step.
+The gradient is the derivative for functions of many variables. It is a vector that points straight uphill, its length says how steep the climb is, and its dot product with any step says how much the function changes along that step.

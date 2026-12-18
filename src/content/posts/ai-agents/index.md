@@ -27,7 +27,7 @@ The function has a bug. It divides the sum by one less than the number of values
 <user> the test for mean fails . fix it .
 ```
 
-The agent has four tools, [described in its system prompt](/posts/tool-use/#how-the-model-knows-its-tools) as before:
+The agent has four tools, [described in its system prompt](/posts/tool-use/#how-the-model-knows-its-tools):
 
 ```
 <system> you can use these tools .
@@ -41,7 +41,7 @@ Two of them [read](/posts/tool-use/#reading-computing-and-acting), one computes 
 
 ## One run, step by step
 
-The model is run, writes a tool call, and gets the result into its context, exactly as in the [previous note](/posts/tool-use/#a-call-is-just-text). The difference is that this now happens again and again. The animation shows the whole run.
+The model is run, writes a [tool call](/posts/tool-use/#a-call-is-just-text), and gets the result into its context. The difference from a single call is that this now happens again and again. The animation shows the whole run.
 
 <figure>
 <div class="linear-maps single"><agent-plot label="Three boxes in a row: language model, harness, and project, its files and tests. Below them the task, the test for mean fails, fix it, and a list of steps that grows, with the model's tool call on the left of each step and the result on the right. In each step, the context goes from the harness to the model and a tool call comes back, then the harness runs the tool on the project and gets the result. Step 1: run_tests, result test_mean failed, got 6.0, expected 4. Step 2: read_file mean.py, result error, no file mean.py. Step 3: list_files, result stats.py and test_stats.py. Step 4: read_file stats.py, result return sum(xs) / (len(xs) - 1). Step 5: edit_file stats.py, replacing len(xs) - 1 with len(xs), result ok. Step 6: run_tests, result 1 test passed. Step 7 has no tool call: the model writes the answer, mean divided by len(xs) - 1, it now divides by len(xs), and the test passes. A counter shows the runs of the model, 7 at the end."></agent-plot></div>
@@ -71,7 +71,7 @@ The model can think like this before any of its calls. Only this one is shown, b
 
 ## The harness
 
-The program that runs this loop is called the harness. It is the [application](/posts/tool-use/#a-call-is-just-text) of the earlier notes, and its job is short enough to write down in full.
+The program that runs this loop is called the harness. It is the [application](/posts/tool-use/#a-call-is-just-text) that reads the model's tool calls and runs the tools, and its job is short enough to write down in full.
 
 1. Put the context together, the system prompt with the tool descriptions, the task, and every call and result so far.
 2. Run the model on it.
@@ -122,7 +122,7 @@ This teaches what a good run looks like. It has the limit it had [for answers](/
 
 ### Learning from finished tasks
 
-The second round is [reinforcement learning](/posts/reinforcement-learning/), and here the stage comes back to where it started. Its first note had an agent on a grid of 25 cells. Every part of that picture has a counterpart now.
+The second round is [reinforcement learning](/posts/reinforcement-learning/), which was introduced with an agent that walks on a grid of 25 cells towards a goal. Every part of that picture has a counterpart now.
 
 | | on the grid | the coding agent |
 | :--- | :--- | :--- |
@@ -149,7 +149,7 @@ Three things make this harder than it was for a single answer.
 
 - **The reward is far away.** One number at the end has to be shared out over hundreds of calls. This is [credit assignment](/posts/reinforcement-learning/#credit-assignment) over a much longer episode than a walk on the grid.
 - **An episode is expensive.** A run takes minutes and its own sandbox, where an answer took seconds. Each update gets fewer episodes to learn from.
-- **The reward can be gamed.** The checker rewards passing tests, and there are ways to pass a test without fixing anything. The agent could delete the test, or make `mean` return 4 whatever it is given. Reinforcement learning finds such shortcuts if they are open. So the tests that give the reward are kept hidden from the agent, and the problem [returns later](/posts/ai-safety-and-alignment/#the-reward-is-not-the-goal) in the stage.
+- **The reward can be gamed.** The checker rewards passing tests, and there are ways to pass a test without fixing anything. The agent could delete the test, or make `mean` return 4 whatever it is given. Reinforcement learning finds such shortcuts if they are open. So the tests that give the reward are kept hidden from the agent. This is a case of [the reward not being the goal](/posts/ai-safety-and-alignment/#the-reward-is-not-the-goal).
 
 This is also why agents that write code came first and are still the most capable. Programs can be run, and a run says whether the work is right. For a task like planning a trip or writing a report, nothing gives such a clear reward.
 
@@ -171,7 +171,7 @@ The calculation assumes that a wrong step is never caught. The example run had a
 
 ## Limits
 
-The context grows with every step, and the model reads all of it on every run. If each step adds about the same amount of text, run 1 reads one part, run 2 two parts, and so on, so the seven runs of the example read $1 + 2 + \dots + 7 = 28$ parts. A run of 50 steps reads 1,275. Long before that, the context window is full. What to keep in the context and what to drop is the subject of the [next note](/posts/memory-and-context/).
+The context grows with every step, and the model reads all of it on every run. If each step adds about the same amount of text, run 1 reads one part, run 2 two parts, and so on, so the seven runs of the example read $1 + 2 + \dots + 7 = 28$ parts. A run of 50 steps reads 1,275. Long before that, the context window is full. What to keep in the context and what to drop is the question of [memory and context](/posts/memory-and-context/).
 
 An agent can get stuck. It can repeat the same failing call, or keep making changes that each break something else. A person would step back, and a model sometimes doesn't.
 

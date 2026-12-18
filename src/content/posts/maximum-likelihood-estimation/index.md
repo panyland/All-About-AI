@@ -8,7 +8,7 @@ stage: statistics
 draft: false
 ---
 
-Maximum likelihood estimation picks the parameter values under which the data you actually observed is most probable. The earlier notes estimated a population mean with the sample mean, because that seemed the natural thing to do. But a distribution can have parameters that aren't means, and for those, "natural" gives no answer. Maximum likelihood is a general recipe that works for any distribution with any parameters. Applied to the familiar cases, it gives back the sample mean, the sample share and even least squares, which ties together several of the earlier notes.
+Maximum likelihood estimation picks the parameter values under which the data you actually observed is most probable. Estimating a population mean with the [sample mean](/posts/sampling-and-the-law-of-large-numbers/) is the natural thing to do. But a distribution can have parameters that aren't means, and for those, "natural" gives no answer. Maximum likelihood is a general recipe that works for any distribution with any parameters. Applied to the familiar cases, it gives back the sample mean, the sample share and even least squares.
 
 ## Likelihood
 
@@ -29,7 +29,7 @@ Read with $p$ fixed, this is a probability, the chance of the data. Read the oth
 
 All the numbers are small, because any one exact sequence of 10 images is unlikely. What matters is how they compare. Under $p = 0.7$, the data is about 2.3 times as probable as under $p = 0.5$, and 30 times as probable as under $p = 0.3$. The maximum likelihood estimate is the $p$ with the highest likelihood of all, written $\hat p$.
 
-One honest caveat is that the likelihood is not a probability distribution over $p$. It doesn't add up to 1 over all values of $p$, and $L(0.7) = 0.0022$ does not mean that $p = 0.7$ has probability 0.0022. It is only a way to compare values of $p$ against each other.
+The likelihood is not a probability distribution over $p$. It doesn't add up to 1 over all values of $p$, and $L(0.7) = 0.0022$ does not mean that $p = 0.7$ has probability 0.0022. It is only a way to compare values of $p$ against each other.
 
 ## Finding the maximum
 
@@ -41,7 +41,7 @@ $$
 \ln L(p) = 7 \ln p + 3 \ln(1 - p)
 $$
 
-The logarithm always grows when its input grows, so $\ln L$ peaks at exactly the same $p$ as $L$. The sum is also much easier to work with than the product. With 1,000 images, the likelihood is a product of 1,000 probabilities, and as the probability note showed, such a product shrinks so fast that a computer can't even store it. Its logarithm is an ordinary number.
+The logarithm always grows when its input grows, so $\ln L$ peaks at exactly the same $p$ as $L$. The sum is also much easier to work with than the product. With 1,000 images, the likelihood is a product of 1,000 probabilities, and [such a product](/posts/probability/#independence-and-the-product-rule) shrinks so fast that a computer can't even store it. Its logarithm is an ordinary number.
 
 ![Left: the likelihood curve, rising from 0 to a peak of about 0.0022 at p = 0.7 and falling back to 0 at p = 1, with dots at p = 0.3, 0.5 and 0.9. Right: the log-likelihood, a curve that rises steeply from the left, flattens to a peak at p = 0.7 and drops steeply near p = 1](./figures/likelihood-curve.svg "The likelihood and the log-likelihood have their peak at the same place, p = 0.7.")
 
@@ -70,7 +70,7 @@ $$
 \sqrt{\frac{\hat p (1 - \hat p)}{n}}
 $$
 
-This is exactly the standard error of the sample share from the [previous note](/posts/central-limit-theorem/). After 1,000 images with 583 cats, it is 0.016, the same width the central limit theorem gave. The two views agree: the log-likelihood is a sum of $n$ independent terms, one per image, so the central limit theorem applies to it. For large samples, and under some mild conditions on the distribution, maximum likelihood estimates in general are approximately normal around the true value, and the width of the likelihood peak is their standard error.
+This is exactly the [standard error of the sample share](/posts/central-limit-theorem/). After 1,000 images with 583 cats, it is 0.016, the same width the central limit theorem gave. The two views agree: the log-likelihood is a sum of $n$ independent terms, one per image, so the central limit theorem applies to it. For large samples, and under some mild conditions on the distribution, maximum likelihood estimates in general are approximately normal around the true value, and the width of the likelihood peak is their standard error.
 
 ## Other distributions
 
@@ -94,7 +94,7 @@ $$
 \hat \sigma^2 = \frac{1}{n} \sum_{i=1}^{n} (x_i - \bar x)^2
 $$
 
-This is the sample variance, but divided by $n$, not $n - 1$. For the five women from the law of large numbers note, with heights 158, 171, 163, 169 and 160 cm, it gives $126.8 / 5 = 25.4$ cm², where the $n - 1$ version gave 31.7 cm². So maximum likelihood comes out slightly too small on average, for the reason that note gave: the distances are measured from $\bar x$, which sits in the middle of the sample. With large samples the difference vanishes, but it shows that the most likely value and the value that is right on average are not always the same.
+This is the sample variance, but divided by $n$, not $n - 1$. For five women with heights 158, 171, 163, 169 and 160 cm, it gives $126.8 / 5 = 25.4$ cm², where the [$n - 1$ version](/posts/sampling-and-the-law-of-large-numbers/#sample-mean-and-sample-variance) gives 31.7 cm². So maximum likelihood comes out slightly too small on average, because the distances are measured from $\bar x$, which sits in the middle of the sample. With large samples the difference vanishes, but it shows that the most likely value and the value that is right on average are not always the same.
 
 With several variables, such as height and weight together, the same steps give the sample mean of each variable and the sample [covariance matrix](/posts/covariance-and-correlation/), again divided by $n$.
 
@@ -114,7 +114,7 @@ $$
 \ln L(c, m) = -\frac{1}{2\sigma^2} \sum_{i=1}^{4} \big(y_i - c - m t_i\big)^2 + \text{constant}
 $$
 
-The sum is exactly the squared length $\|A\mathbf{x} - \mathbf{b}\|^2$ from the least squares note. So the most likely line is the least squares line, $c = 0.9$ and $m = 0.9$, found with the normal equations $A^T A \hat{\mathbf{x}} = A^T \mathbf{b}$. The projection from linear algebra and the likelihood from statistics are two routes to the same answer. The noise level can be estimated too: $\hat \sigma^2$ is the average squared miss, $(0.1^2 + 0.2^2 + 0.7^2 + 0.4^2)/4 = 0.175$, so $\hat \sigma \approx 0.42$.
+The sum is exactly the squared length $\|A\mathbf{x} - \mathbf{b}\|^2$ that least squares minimises. So the most likely line is the least squares line, $c = 0.9$ and $m = 0.9$, found with the normal equations $A^T A \hat{\mathbf{x}} = A^T \mathbf{b}$. The projection from linear algebra and the likelihood from statistics are two routes to the same answer. The noise level can be estimated too: $\hat \sigma^2$ is the average squared miss, $(0.1^2 + 0.2^2 + 0.7^2 + 0.4^2)/4 = 0.175$, so $\hat \sigma \approx 0.42$.
 
 ![The four data points and the line y = 0.9 + 0.9t. At each t from 0 to 3, a sideways normal bell is drawn around the line, showing where the y value is likely to land. Each point lies inside its bell](./figures/line-noise.svg "Each y is the line's value plus normal noise. The line that makes the four points most probable is the least squares line.")
 
@@ -124,7 +124,7 @@ The same goes for the sample mean. Fitting a constant $\mu$ to the heights is th
 
 In all the examples so far, setting the derivative to zero gave an equation that could be solved by hand. That is the exception. For most distributions and most combinations of parameters, the equations can't be solved with a formula, and the peak has to be found numerically.
 
-The gradient note already has the tool. The gradient of the log-likelihood points in the direction where it grows fastest, so start from some guess for the parameters, take a small step along the gradient, and repeat. Each step climbs the log-likelihood surface, and when the gradient becomes zero, the climb has reached a peak. Simply put, finding the maximum likelihood estimate becomes a matter of walking uphill.
+The tool is the [gradient](/posts/partial-derivatives-and-the-gradient/). The gradient of the log-likelihood points in the direction where it grows fastest, so start from some guess for the parameters, take a small step along the gradient, and repeat. Each step climbs the log-likelihood surface, and when the gradient becomes zero, the climb has reached a peak. Finding the maximum likelihood estimate becomes a matter of walking uphill.
 
 ## Limits
 
@@ -134,4 +134,4 @@ It also depends on the chosen distribution being right. Least squares is maximum
 
 ## Summary
 
-Simply put, maximum likelihood picks the parameter values that make the observed data most probable. Take the logarithm, turning the product of probabilities into a sum, and find where its derivative is zero. For the Bernoulli, Poisson and normal distributions, this gives the sample share, the sample mean and the sample variance, and for a line with normal noise, it gives least squares. With more data, the likelihood peak narrows into a normal bell whose width is the standard error, the same one the central limit theorem gives.
+Maximum likelihood picks the parameter values that make the observed data most probable. Take the logarithm, turning the product of probabilities into a sum, and find where its derivative is zero. For the Bernoulli, Poisson and normal distributions, this gives the sample share, the sample mean and the sample variance, and for a line with normal noise, it gives least squares. With more data, the likelihood peak narrows into a normal bell whose width is the standard error, the same one the central limit theorem gives.

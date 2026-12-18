@@ -8,11 +8,11 @@ stage: classical-ml
 draft: false
 ---
 
-Regularization means adding a penalty for large parameters to the loss, so that a flexible model can't use all of its freedom to follow the noise. The [previous note](/posts/the-bias-variance-tradeoff/) showed that a flexible model has little bias but a lot of variance. Regularization keeps the flexible model and pulls its variance down, at the cost of a little bias.
+Regularization means adding a penalty for large parameters to the loss, so that a flexible model can't use all of its freedom to follow the noise. A flexible model has little [bias but a lot of variance](/posts/the-bias-variance-tradeoff/). Regularization keeps the flexible model and pulls its variance down, at the cost of a little bias.
 
 ## Large weights are a sign of overfitting
 
-Go back to the [degree-15 polynomial](/posts/overfitting-and-generalization/) from earlier, fitted to 20 points. Its training error was 0.012 and its test error 2.242, worse than a straight line.
+Take the [degree-15 polynomial](/posts/overfitting-and-generalization/) fitted to 20 noisy points around an S-shaped curve. Its training error was 0.012 and its test error 2.242, worse than a straight line.
 
 The weights of that fit tell what went wrong. The degree-3 fit, which did best, has weights no larger than 2.9. The degree-15 fit has weights up to 14,509, with signs that alternate from one power of $t$ to the next. Huge positive and negative terms cancel each other almost exactly, and what is left over bends the curve through every training point. Between the points and near the ends, the cancellation breaks down, and the curve swings far away from the data.
 
@@ -35,9 +35,9 @@ The number $\lambda$ (lambda) sets how much the penalty counts. With $\lambda = 
 <figcaption>The same degree-15 polynomial with a penalty that gets weaker step by step. Only λ changes, not the degree.</figcaption>
 </figure>
 
-The animation keeps the degree at 15 and only turns down $\lambda$. At $\lambda = 100$ the curve is nearly flat, and the model underfits, because the penalty doesn't let it bend. At $\lambda = 0.01$ the curve follows the S-shape, and the test error drops to 0.107, almost as low as the degree-3 fit's 0.101. Below that, the curve starts to chase the points again, and at $\lambda = 0$ it is back to the wild swings of the overfitting note.
+The animation keeps the degree at 15 and only turns down $\lambda$. At $\lambda = 100$ the curve is nearly flat, and the model underfits, because the penalty doesn't let it bend. At $\lambda = 0.01$ the curve follows the S-shape, and the test error drops to 0.107, almost as low as the degree-3 fit's 0.101. Below that, the curve starts to chase the points again, and at $\lambda = 0$ it is back to the wild swings of the unpenalized fit.
 
-This is the same U as in the overfitting note, but turned by a different dial. There, the degree set the flexibility, in whole steps. Here, $\lambda$ sets it smoothly, and the model keeps all 16 of its parameters. In bias-variance terms, a larger $\lambda$ means more bias and less variance.
+This is the same U that the test error forms against the degree, but turned by a different dial. There, the degree set the flexibility, in whole steps. Here, $\lambda$ sets it smoothly, and the model keeps all 16 of its parameters. In bias-variance terms, a larger $\lambda$ means more bias and less variance.
 
 ## Choosing λ
 
@@ -63,7 +63,7 @@ The penalty also has a Bayesian reading. Least squares is [maximum likelihood](/
 
 The circle is round everywhere, so the contour can touch it anywhere, and both weights usually stay non-zero. The diamond has corners, and they stick out towards the contours. So the contour usually touches a corner first, and every corner lies on an axis, where one of the weights is zero. With many weights, the diamond has many corners and edges, and lasso often ends up with many zeros.
 
-Simply put, ridge shrinks every weight a little, and lasso removes some weights entirely. Lasso is useful when you expect only a few of many features to matter, because it tells you which ones.
+Ridge shrinks every weight a little, and lasso removes some weights entirely. Lasso is useful when you expect only a few of many features to matter, because it tells you which ones.
 
 ## Beyond the penalty
 
@@ -73,4 +73,4 @@ One practical point applies to all penalties. Scale the features to similar rang
 
 ## Summary
 
-Simply put, regularization lets a model stay flexible but makes it pay for large weights. An overfitted model typically has huge weights that cancel each other to pass through the noise. Ridge adds $\lambda \sum w_j^2$ to the loss and shrinks all weights, and lasso adds $\lambda \sum |w_j|$ and sets some of them to exactly zero. The hyperparameter $\lambda$ moves the model along the U, from underfitting at large values to overfitting at zero, and it is chosen on a validation set. For the degree-15 polynomial, the penalty brought the test error from 2.242 down to 0.106.
+Regularization lets a model stay flexible but makes it pay for large weights. An overfitted model typically has huge weights that cancel each other to pass through the noise. Ridge adds $\lambda \sum w_j^2$ to the loss and shrinks all weights, and lasso adds $\lambda \sum |w_j|$ and sets some of them to exactly zero. The hyperparameter $\lambda$ moves the model along the U, from underfitting at large values to overfitting at zero, and it is chosen on a validation set. For the degree-15 polynomial, the penalty brought the test error from 2.242 down to 0.106.

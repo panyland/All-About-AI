@@ -12,11 +12,11 @@ Deep learning is machine learning with models built from many layers, where each
 
 ## Why deep learning
 
-The [previous note](/posts/principal-component-analysis/) ended the classical stage with PCA, which builds new features from the data, but only straight mixes of the old ones and without looking at the labels. Every other classical model worked on features that someone chose. For the [8×8 digits](/posts/k-nearest-neighbors/) seen earlier, the raw pixels were good enough, and kNN read 98.3 % of the test images correctly. But a colour photo of 1000×1000 pixels is 3 million numbers, and raw pixels say very little about what the photo shows. The same cat, moved ten pixels to the left, has dark pixels in different places, so its vector is far from the original one.
+[PCA](/posts/principal-component-analysis/) builds new features from the data, but only straight mixes of the old ones and without looking at the labels. Every other classical model worked on features that someone chose. For the [handwritten digits](/posts/k-nearest-neighbors/) scanned at 8×8 pixels, the raw pixels were good enough, and kNN read 98.3 % of the test images correctly. But a colour photo of 1000×1000 pixels is 3 million numbers, and raw pixels say very little about what the photo shows. The same cat, moved ten pixels to the left, has dark pixels in different places, so its vector is far from the original one.
 
 The classical answer was feature engineering. Experts designed features by hand, such as edge detectors and texture measures for images, or word counts for text, and fed those to a linear model, an [SVM](/posts/support-vector-machines/) or a [forest](/posts/random-forests-and-boosting/). This took years of work in each field, and the model could never be better than its features. [Linear models](/posts/linear-models/) ran into the same wall on a small scale, where new features could bend the boundary, but they had to be chosen by hand.
 
-Deep learning learns the features too. The model is a stack of layers, and each layer computes new features from the previous layer's output. In a network trained on photos, the first layers end up responding to edges and colour blobs, the middle layers to textures and parts like eyes or wheels, and the last layers to whole objects. Nobody tells the network to do this. It happens because these features help to lower the loss. This is called representation learning, and "deep" simply refers to the number of layers.
+Deep learning learns the features too. The model is a stack of layers, and each layer computes new features from the previous layer's output. In a network trained on photos, the first layers end up responding to edges and colour blobs, the middle layers to textures and parts like eyes or wheels, and the last layers to whole objects. Nobody tells the network to do this. It happens because these features help to lower the loss. This is called representation learning, and "deep" refers to the number of layers.
 
 This also changes how a model grows with data. A fixed set of hand-made features can only hold so much, so a classical model levels off as the data grows, while a deep network keeps improving with more data and more layers. In 2012, a deep network trained on a million labelled photos cut the error in a large image recognition competition from 26 % to 15 %, and within a few years, learned features had replaced hand-made ones in images, sound and text.
 
@@ -36,7 +36,7 @@ The weights and the bias are the neuron's parameters, the numbers that training 
 
 A small example makes it concrete. Take the inputs $\mathbf{x} = (2, 1, 3)$, the weights $\mathbf{w} = (0.5, -1, 0.25)$ and the bias $b = 0.5$. The score is $z = 1 - 1 + 0.75 + 0.5 = 1.25$. With the [sigmoid](/posts/linear-models/) as the activation, the output is $\sigma(1.25) = 0.78$. With a bias of $-1$ instead, the score would be $-0.25$ and the output 0.44.
 
-With the sigmoid as its activation, one neuron is exactly logistic regression. The name of the network comes from the perceptron, a model from 1958 that was a single neuron with a step function as its activation. The neuron is loosely inspired by a brain cell, but the networks here are simply functions built from weighted sums.
+With the sigmoid as its activation, one neuron is exactly logistic regression. The name of the network comes from the perceptron, a model from 1958 that was a single neuron with a step function as its activation. The neuron is loosely inspired by a brain cell, but the networks here are functions built from weighted sums.
 
 ## Activation functions
 
@@ -51,7 +51,7 @@ The activation decides what the neuron does with its score. Four of them are wor
 
 ReLU is the default for the neurons inside a network today. It is cheap to compute, and its slope is 1 for every positive score. The sigmoid and tanh flatten out for large scores in either direction, where their slope is almost 0. At $z = 5$, the slope of the sigmoid is only 0.0066, so a neuron there barely reacts when its weights change, and training slows down.
 
-Simply put, ReLU is a neuron that is either off, giving 0, or on, passing its score through unchanged. The bias decides where it switches on.
+A ReLU neuron is either off, giving 0, or on, passing its score through unchanged. The bias decides where it switches on.
 
 ## From neurons to a layer
 
@@ -111,7 +111,7 @@ The output layer and the loss come straight from [linear models](/posts/linear-m
 | two classes | sigmoid | cross-entropy |
 | more classes | softmax, one score per class | cross-entropy |
 
-Simply put, an MLP is a linear model whose features are computed by the hidden layers instead of chosen by hand. The loss is the same, and only the model in front of it has become more flexible.
+An MLP is a linear model whose features are computed by the hidden layers instead of chosen by hand. The loss is the same, and only the model in front of it has become more flexible.
 
 Training is gradient descent on that loss, over all the weights and biases of all layers at once, usually with [mini-batches](/posts/stochastic-gradient-descent/) and [Adam](/posts/momentum-and-adam/). Each gradient follows from the [chain rule](/posts/the-chain-rule/), since the loss depends on the first layer's weights through every layer after it.
 

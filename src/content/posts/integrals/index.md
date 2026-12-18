@@ -18,7 +18,7 @@ For simple shapes the area can be found directly. The line $f(x) = x$ from 0 to 
 
 ## Area from thin strips
 
-The trick is the same as for [derivatives](/posts/derivatives/), which is to approximate and then make the approximation better and better. Cut the area into thin vertical strips and treat each strip as a rectangle, as tall as the curve at its left edge. The area of a rectangle is just width times height, so the total is easy to add up.
+The trick is the same as for [derivatives](/posts/derivatives/), which is to approximate and then make the approximation better and better. Cut the area into thin vertical strips and treat each strip as a rectangle, as tall as the curve at its left edge. The area of a rectangle is width times height, so the total is easy to add up.
 
 Take $f(x) = x^2$ from 0 to 1. With 4 strips, each is 0.25 wide, and their heights are $0$, $0.0625$, $0.25$ and $0.5625$, so the total is $0.25 \cdot (0 + 0.0625 + 0.25 + 0.5625) \approx 0.219$. The rectangles leave out the small curved pieces above them, so this is a bit too small. More strips leave out less:
 
@@ -56,7 +56,7 @@ $$
 A'(x) = f(x)
 $$
 
-Simply put, the area grows fastest where the curve is tallest. This result is called the fundamental theorem of calculus, and it means that integrating is the opposite of taking the derivative, in the same way that $\ln x$ [undoes](/posts/functions/) $e^x$.
+So the area grows fastest where the curve is tallest. This result is called the fundamental theorem of calculus, and it means that integrating is the opposite of taking the derivative, in the same way that the [logarithm](/posts/functions/) $\ln x$ undoes $e^x$.
 
 ## Working it out
 
@@ -66,7 +66,7 @@ $$
 \int_a^b f(x) \, dx = F(b) - F(a)
 $$
 
-The rules from the derivatives note give antiderivatives when read backwards. The derivative of $x^{n+1}$ is $(n + 1)x^n$, so an antiderivative of $x^n$ is $\frac{x^{n+1}}{n+1}$, for any power except $n = -1$. And $e^x$ is its own derivative, so it is also its own antiderivative.
+The [rules for derivatives](/posts/derivatives/) give antiderivatives when read backwards. The derivative of $x^{n+1}$ is $(n + 1)x^n$, so an antiderivative of $x^n$ is $\frac{x^{n+1}}{n+1}$, for any power except $n = -1$. And $e^x$ is its own derivative, so it is also its own antiderivative.
 
 For $x^2$, an antiderivative is $\frac{x^3}{3}$, so
 
@@ -94,7 +94,7 @@ $$
 \iint_R f(x, y) \, dA
 $$
 
-where $dA$ stands for a tiny piece of area in the plane. For the simplest case, a flat surface, this is just the volume of a box. The constant function $f(x, y) = 2$ over the rectangle from 0 to 1 in $x$ and 0 to 3 in $y$ gives a box with base area 3 and height 2, so the integral is 6.
+where $dA$ stands for a tiny piece of area in the plane. For the simplest case, a flat surface, this is the volume of a box. The constant function $f(x, y) = 2$ over the rectangle from 0 to 1 in $x$ and 0 to 3 in $y$ gives a box with base area 3 and height 2, so the integral is 6.
 
 For a curved surface, the strips carry over directly. Cut the region into small squares, and give each square a column as tall as the surface above one of its corners. The volume of a column is its base area times its height, so the total is easy to add up, and as the squares get smaller, the total settles on the true volume.
 
@@ -140,4 +140,4 @@ Area and volume are the pictures, but the meaning is "add up". If $f(t)$ is a ra
 
 The same idea is used for data. If a curve shows how the values in some data are spread out, high where values are common and low where they are rare, then the area under the curve between two points measures what share of the values fall in that range. With two values per data point, such as the height and weight of each person, the curve becomes a surface over the plane, high where combinations are common, and the volume above a region measures what share of the data falls in that region.
 
-Simply put, an integral adds up a function over a range or a region by cutting it into small pieces. It can be worked out with an antiderivative, one variable at a time, or numerically. A share of the data, read as the chance that a randomly picked data point lands in that region, is a [probability](/posts/probability/), where the next stage starts.
+An integral adds up a function over a range or a region by cutting it into small pieces. It can be worked out with an antiderivative, one variable at a time, or numerically. A share of the data, read as the chance that a randomly picked data point lands in that region, is a [probability](/posts/probability/).

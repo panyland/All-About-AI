@@ -8,7 +8,7 @@ stage: classical-ml
 draft: false
 ---
 
-Evaluating a model means measuring how well it does on new data, with a number that fits the task. The [previous note](/posts/regularization/) chose $\lambda$ by comparing errors on a validation set, and it was [settled earlier](/posts/overfitting-and-generalization/) which data to measure on. This note is about which number to compare, and how to keep the measurement honest.
+Evaluating a model means measuring how well it does on new data, with a number that fits the task. [Regularization](/posts/regularization/) chose its $\lambda$ by comparing errors on a [validation set](/posts/overfitting-and-generalization/), which settles what data to measure on. This note is about which number to compare, and how to keep the measurement honest.
 
 Tasks come in [two kinds](/posts/what-is-machine-learning/). In regression, the target is a number, like a house price. In classification, it is a category, like spam or not spam. The [linear models](/posts/linear-models/) had one of each, linear regression for prices and logistic regression for spam. The two kinds of task need different metrics, because "how far off" means something different for a number than for a category.
 
@@ -42,17 +42,17 @@ Each squared miss is the area of a square whose side is the miss, so both sums c
 
 ![Two panels with the same 8 points rising from left to right. Left: a flat blue line at the mean of the points, with a blue square drawn on each vertical miss, several of them large. Total area 25.6. Right: a red line fitted through the points, with much smaller red squares on its misses. Total area 4.2](./figures/r-squared.svg "Each square is one squared miss. The model's squares add up to 4.2, the mean's to 25.6, so R² = 1 − 4.2/25.6 = 0.83.")
 
-On the left, the flat line at the mean misses the points by a lot, and the squares add up to 25.6. On the right, the fitted line passes close to every point, and its squares add up to only 4.2. So $R^2 = 1 - 4.2/25.6 = 0.83$. Simply put, the model explains 83 % of the variation in $y$, and the remaining 17 % is left in the misses.
+On the left, the flat line at the mean misses the points by a lot, and the squares add up to 25.6. On the right, the fitted line passes close to every point, and its squares add up to only 4.2. So $R^2 = 1 - 4.2/25.6 = 0.83$. The model explains 83 % of the variation in $y$, and the remaining 17 % is left in the misses.
 
 R² reads the same on any scale. $R^2 = 1$ means a perfect fit, with no squares left at all. $R^2 = 0$ means the model is no better than predicting the mean. On the training data, a least squares fit can't do worse than that, since the flat line is one of the lines it could have picked.
 
-On new data, it can. Measured on the test set from the overfitting note, the degree-3 polynomial has $R^2 = 0.90$. The degree-15 polynomial has $R^2 = 0.99$ on its training points but $-1.19$ on the test set, which means its squared errors there are more than twice the total variation. A negative test R² is a clear sign that a model would do better by predicting the average.
+On new data, it can. Take the polynomials fitted to 20 noisy points to show [overfitting](/posts/overfitting-and-generalization/). On their test set, the degree-3 polynomial has $R^2 = 0.90$. The degree-15 polynomial has $R^2 = 0.99$ on its training points but $-1.19$ on the test set, which means its squared errors there are more than twice the total variation. A negative test R² is a clear sign that a model would do better by predicting the average.
 
 ## Four kinds of outcome
 
 For classification, the obvious metric is accuracy, the share of correct predictions. It works when the classes are about equally common, and it misleads when they aren't.
 
-The running example is a spam filter like the one in the linear models note, a logistic regression on the number of links and the share of capital letters. This time spam is rare. The model is trained on 2,000 emails, 10 % of them spam, and tested on 200 new ones, 20 of them spam. A filter that never flags anything is right about all 180 normal emails, so its accuracy is 90 %, and it is useless. The real model, flagging an email when its probability of spam is above 0.5, reaches 93.5 %. Accuracy makes the difference look tiny, because it is dominated by the easy normal emails.
+The running example is a spam filter, a [logistic regression](/posts/linear-models/) on the number of links in an email and its share of capital letters. This time spam is rare. The model is trained on 2,000 emails, 10 % of them spam, and tested on 200 new ones, 20 of them spam. A filter that never flags anything is right about all 180 normal emails, so its accuracy is 90 %, and it is useless. The real model, flagging an email when its probability of spam is above 0.5, reaches 93.5 %. Accuracy makes the difference look tiny, because it is dominated by the easy normal emails.
 
 On 200 test emails, 93.5 % is itself uncertain. Its standard error is $\sqrt{0.935 \cdot 0.065 / 200} \approx 1.7\,\%$, so the [95 % confidence interval](/posts/hypothesis-testing-and-confidence-intervals/) runs from 90.1 % to 96.9 %, and it barely clears the 90 % of the filter that never flags anything.
 
@@ -72,7 +72,7 @@ The picture below shows all four. The square holds the 200 test emails, the 20 s
 
 At the threshold 0.5, the circle catches 11 of the 20 spam emails (blue) and 4 normal ones (orange-red). The other 9 spam emails are outside it (purple), and the remaining 176 normal emails are correctly left out (grey).
 
-Two numbers describe the circle. Precision is the share of the circle that is blue, the share of flagged emails that really are spam:
+Two numbers describe the circle. Precision is the share of the circle that is blue, the share of flagged emails that are spam:
 
 $$
 \text{precision} = \frac{\text{TP}}{\text{TP} + \text{FP}} = \frac{11}{11 + 4} = 0.73
@@ -84,7 +84,7 @@ $$
 \text{recall} = \frac{\text{TP}}{\text{TP} + \text{FN}} = \frac{11}{11 + 9} = 0.55
 $$
 
-Simply put, precision asks how much you can trust a flag, and recall asks how much spam slips through. The model is right about 73 % of its flags but misses almost half the spam. The never-flag filter with its 90 % accuracy has a recall of 0, so these numbers expose it immediately.
+Precision asks how much you can trust a flag, and recall asks how much spam slips through. The model is right about 73 % of its flags but misses almost half the spam. The never-flag filter with its 90 % accuracy has a recall of 0, so these numbers expose it immediately.
 
 The same four counts are often written as a 2×2 table, called the confusion matrix:
 
@@ -122,7 +122,7 @@ The area under the curve, the AUC, sums the whole curve up in one number. Here i
 
 ## Cross-validation
 
-A good metric is only half of it. The rest of this note is about keeping the measurement honest, starting with the data it is measured on. The overfitting note split the data into training, validation and test sets. With little data, setting aside a validation set hurts twice. The model trains on fewer points, and the validation score rests on only a few of them, so it depends a lot on which points ended up there.
+A good metric is only half of it. The rest of this note is about keeping the measurement honest, starting with the data it is measured on. So far the data has been [split](/posts/overfitting-and-generalization/) into training, validation and test sets. With little data, setting aside a validation set hurts twice. The model trains on fewer points, and the validation score rests on only a few of them, so it depends a lot on which points ended up there.
 
 Cross-validation reuses the data instead. In k-fold cross-validation, split the training data into $k$ equal parts, called folds. Train on $k - 1$ of them and score the model on the one left out. Repeat $k$ times, so that every fold is left out once, and average the $k$ scores.
 
@@ -130,11 +130,11 @@ Cross-validation reuses the data instead. In k-fold cross-validation, split the 
 
 Every point is used for validation once and for training $k - 1$ times, so nothing is wasted, and the average over $k$ scores is steadier than a single one. The cost is training the model $k$ times. Common choices are $k = 5$ or $k = 10$.
 
-For the 20 points from the overfitting note, 5-fold cross-validation gives an average validation error of 0.140 for degree 3, the lowest, while from degree 9 on the errors grow from about 90 into the millions. It picks degree 3, the same degree that did best on the 2,000 test points, and it needed no separate validation set to do so. The test set still stays locked away until the very end.
+For the 20 training points of the polynomials, 5-fold cross-validation gives an average validation error of 0.140 for degree 3, the lowest, while from degree 9 on the errors grow from about 90 into the millions. It picks degree 3, the same degree that did best on the 2,000 test points, and it needed no separate validation set to do so. The test set still stays locked away until the very end.
 
 ## Leakage
 
-All of this only works if the test data stays truly unseen. Leakage is when information from the test data, or information that wouldn't be available in real use, sneaks into training. The model then looks better in evaluation than it will be in practice, and nothing in the score shows it.
+All of this only works if the test data stays unseen. Leakage is when information from the test data, or information that wouldn't be available in real use, sneaks into training. The model then looks better in evaluation than it will be in practice, and nothing in the score shows it.
 
 Leakage rarely looks like cheating. The common cases are:
 
@@ -150,6 +150,6 @@ A related problem is a test set that doesn't match real use. A spam filter teste
 
 ## Summary
 
-Simply put, the metric has to fit the task. For regression, RMSE and MAE give a typical miss in the units of $y$, and R² compares the model to predicting the mean, as the share of the variation it explains. It can be negative on new data. For classification, accuracy hides failures on rare classes, so the predictions are split into true and false positives and negatives. Precision is the share of flags that are right, and recall is the share of positives that get caught. The threshold trades one against the other, and the ROC curve and its AUC judge the model over all thresholds at once. Cross-validation lets every point serve for both training and validation, and the whole evaluation is only as good as the wall between training and test data. Leakage through that wall makes a model look better than it is.
+The metric has to fit the task. For regression, RMSE and MAE give a typical miss in the units of $y$, and R² compares the model to predicting the mean, as the share of the variation it explains. It can be negative on new data. For classification, accuracy hides failures on rare classes, so the predictions are split into true and false positives and negatives. Precision is the share of flags that are right, and recall is the share of positives that get caught. The threshold trades one against the other, and the ROC curve and its AUC judge the model over all thresholds at once. Cross-validation lets every point serve for both training and validation, and the whole evaluation is only as good as the wall between training and test data. Leakage through that wall makes a model look better than it is.
 
-With a loss, a way to control overfitting and an honest way to measure, the groundwork is in place. The only model so far is still the straight cut of a linear model, though, and the [next note](/posts/k-nearest-neighbors/) starts on methods that can follow a curved boundary without anyone choosing the features that bend it.
+With a loss, a way to control overfitting and an honest way to measure, the groundwork is in place. The only model so far is still the straight cut of a linear model, though. [Nearest neighbours](/posts/k-nearest-neighbors/) is the first method that follows a curved boundary without anyone choosing the features that bend it.

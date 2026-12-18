@@ -8,9 +8,9 @@ stage: foundations
 draft: false
 ---
 
-In the previous note, a matrix $A$ was a way of moving vectors. Put in a vector $\mathbf{x}$, and $A$ moves it to a new vector $A\mathbf{x}$. The equation $A\mathbf{x} = \mathbf{b}$ asks the opposite question. The result $\mathbf{b}$ is known, and the task is to find the vector $\mathbf{x}$ that $A$ moved there.
+A matrix $A$ moves vectors. Put in a vector $\mathbf{x}$, and $A$ moves it to a new vector $A\mathbf{x}$. The equation $A\mathbf{x} = \mathbf{b}$ asks the opposite question. The result $\mathbf{b}$ is known, and the task is to find the vector $\mathbf{x}$ that $A$ moved there.
 
-Take the [matrix from earlier](/posts/matrices/), which moved $(1, 2)$ to $(0, 3)$. Asked backwards, the question is which $\mathbf{x}$ lands on $(0, 3)$:
+Take the [matrix](/posts/matrices/) below, which moves $(1, 2)$ to $(0, 3)$. Asked backwards, the question is which $\mathbf{x}$ lands on $(0, 3)$:
 
 $$
 \begin{pmatrix} 2 & -1 \\ 1 & 1 \end{pmatrix} \begin{pmatrix} x_1 \\ x_2 \end{pmatrix} = \begin{pmatrix} 0 \\ 3 \end{pmatrix}
@@ -41,11 +41,11 @@ $$
 <figcaption>A moves x = (1, 2) to b = (0, 3). Moving back is the inverse, A⁻¹.</figcaption>
 </figure>
 
-Most of the [transformations](/posts/linear-transformations/) seen so far can be undone like this, and their inverses are easy to guess. A rotation by $\theta$ is undone by rotating back by $-\theta$. Scaling an axis by 2 is undone by scaling it by $\tfrac{1}{2}$. A shear that tilts $(0, 1)$ to $(k, 1)$ is undone by the shear that tilts it to $(-k, 1)$. A reflection is undone by doing it again.
+Most of the main kinds of [linear transformation](/posts/linear-transformations/) can be undone like this, and their inverses are easy to guess. A rotation by $\theta$ is undone by rotating back by $-\theta$. Scaling an axis by 2 is undone by scaling it by $\tfrac{1}{2}$. A shear that tilts $(0, 1)$ to $(k, 1)$ is undone by the shear that tilts it to $(-k, 1)$. A reflection is undone by doing it again.
 
 ## When the plane gets squashed
 
-The projection is different. The [projection](/posts/linear-transformations/) onto the line through $(2, 1)$ was
+A projection is different. The [projection](/posts/linear-transformations/) onto the line through $(2, 1)$ has the matrix
 
 $$
 P = \frac{1}{5} \begin{pmatrix} 4 & 2 \\ 2 & 1 \end{pmatrix}
@@ -53,7 +53,7 @@ $$
 
 It flattens the whole plane onto one line, so every $P\mathbf{x}$ lands somewhere on that line. This splits $P\mathbf{x} = \mathbf{b}$ into two cases.
 
-If $\mathbf{b}$ is not on the line, for example $(-1, 2)$, nothing lands there, so there is no solution. If $\mathbf{b}$ is on the line, for example $(2, 1)$, then far too many vectors land there. [Earlier](/posts/linear-transformations/), $(1, 3)$ and $(3, -1)$ both went to $(2, 1)$, and so does every other point on the line through those two. So there are infinitely many solutions.
+If $\mathbf{b}$ is not on the line, for example $(-1, 2)$, nothing lands there, so there is no solution. If $\mathbf{b}$ is on the line, for example $(2, 1)$, then far too many vectors land there. Both $(1, 3)$ and $(3, -1)$ [go to $(2, 1)$](/posts/linear-transformations/), and so does every other point on the line through those two. So there are infinitely many solutions.
 
 <figure>
 <div class="linear-maps single">
@@ -83,7 +83,7 @@ For the matrix $A$ above, $\det A = 2 \cdot 1 - (-1) \cdot 1 = 3$, so $A$ makes 
 <figcaption>The determinant is how much a matrix scales areas. When it is 0, the plane has been squashed flat.</figcaption>
 </figure>
 
-Simply put, a determinant of 0 means the plane has been squashed flat, and any other value means it hasn't. So for a square matrix:
+A determinant of 0 means the plane has been squashed flat, and any other value means it hasn't. So for a square matrix:
 
 - $\det A \neq 0$: the transformation can be undone, and $A\mathbf{x} = \mathbf{b}$ has exactly one solution for every $\mathbf{b}$.
 - $\det A = 0$: the transformation squashes, and $A\mathbf{x} = \mathbf{b}$ has either no solution or infinitely many, depending on $\mathbf{b}$.
@@ -92,8 +92,12 @@ The sign of the determinant has a meaning too. A negative determinant means the 
 
 ## Matrices that aren't square
 
-The same picture works for matrices that aren't square, just with different spaces on each side. A $3 \times 2$ matrix has more equations than unknowns. It takes 2D vectors to 3D, and its two columns can only build a flat plane inside 3D space. Most points of 3D space are off that plane, so for most $\mathbf{b}$ there is no solution.
+The same picture works for matrices that aren't square, with different spaces on each side. A $3 \times 2$ matrix has more equations than unknowns. It takes 2D vectors to 3D, and its two columns can only build a flat plane inside 3D space. Most points of 3D space are off that plane, so for most $\mathbf{b}$ there is no solution.
 
 A $2 \times 3$ matrix is the other way round, with fewer equations than unknowns. It takes 3D vectors to 2D, so it has to squash a whole dimension away, and each reachable $\mathbf{b}$ is hit by at least a whole line of vectors. When there is a solution, there are infinitely many.
 
 The first case is the common one with data. Each measurement gives one equation, and there are usually far more measurements than unknowns, so an exact solution almost never exists.
+
+## Summary
+
+The equation $A\mathbf{x} = \mathbf{b}$ asks which vector $\mathbf{x}$ the matrix $A$ moves to $\mathbf{b}$, and it has exactly one solution, no solution or infinitely many. When the transformation can be undone, the solution is $\mathbf{x} = A^{-1}\mathbf{b}$, where $A^{-1}$ is the inverse of $A$. When the transformation squashes the plane onto a line, there is no inverse, and $\mathbf{b}$ has no solution if it is off the line and infinitely many if it is on it. The determinant is how much a matrix scales areas, and it is 0 exactly when the matrix squashes. A matrix with more rows than columns has more equations than unknowns, and for most $\mathbf{b}$ it has no solution.

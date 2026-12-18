@@ -11,11 +11,11 @@ draft: false
 
 A large language model (LLM) is a transformer trained on a huge amount of text to predict the next token. Given "the cat eats", it gives a probability to every token that could come next. Picking one of them, adding it to the text and repeating writes new text one token at a time. Everything such a model can do comes from this one task, done at a very large scale.
 
-The [previous note](/posts/attention-and-transformers/) built the transformer but never trained it on text and never wrote anything with it. This note does both. The model here doesn't answer questions yet. It only continues a text, and [instruction tuning](/posts/instruction-tuning/) later turns it into an assistant.
+This note trains a [transformer](/posts/attention-and-transformers/) on text and writes with it. The model here doesn't answer questions yet. It only continues a text, and [instruction tuning](/posts/instruction-tuning/) later turns it into an assistant.
 
 ## Predicting the next token
 
-The task is to give, for the tokens of a text so far, a probability to every token that could come next. For now, a token is a word. A network was [already trained](/posts/embeddings/) on this task, but it predicted the next word from the current word alone. A language model predicts it from all the words before.
+The task is to give, for the tokens of a text so far, a probability to every token that could come next. For now, a token is a word. The network that learned [embeddings](/posts/embeddings/) had the same task, but it predicted the next word from the current word alone. A language model predicts it from all the words before.
 
 The model is the transformer with a way in and a way out.
 
@@ -27,7 +27,7 @@ $$
 \mathbf{p} = \text{softmax}(W\mathbf{h} + \mathbf{b})
 $$
 
-This is the output layer the [embeddings note](/posts/embeddings/) used on a single word's embedding. The matrix $W$ has one row per token, so the score of a token is the [dot product](/posts/the-dot-product/) of its row with $\mathbf{h}$, plus its entry of $\mathbf{b}$.
+The same output layer [predicted the next word](/posts/embeddings/) from a single word's embedding. The matrix $W$ has one row per token, so the score of a token is the [dot product](/posts/the-dot-product/) of its row with $\mathbf{h}$, plus its entry of $\mathbf{b}$.
 
 Take the position of "eats" in "the cat eats". After the last block, its vector has taken in "the", "cat" and "eats". Say the model is tiny and the vector has two numbers, $\mathbf{h} = (2, 1)$, the row of $W$ for "fish" is $(1, 1)$, the row for "meat" is $(1, 0.4)$, and $\mathbf{b}$ is zero. All of these are made up. The score of "fish" is $1 \cdot 2 + 1 \cdot 1 = 3.0$, and the score of "meat" is $1 \cdot 2 + 0.4 \cdot 1 = 2.4$. A token whose row points the same way as $\mathbf{h}$ gets a high score.
 
@@ -39,7 +39,7 @@ Every position makes such a prediction in the same pass. The vector at position 
 
 ## Pretraining
 
-Training this model on huge amounts of raw text is called pretraining. The figure above already shows one training example. The input is a piece of text, and the target at each position is the token that actually comes next, so the targets are the inputs shifted by one place. No one labels anything, because every text provides its own labels.
+Training this model on huge amounts of raw text is called pretraining. The figure above already shows one training example. The input is a piece of text, and the target at each position is the token that comes next, so the targets are the inputs shifted by one place. No one labels anything, because every text provides its own labels.
 
 At one position, the loss is the [cross-entropy](/posts/entropy/), the negative logarithm of the probability the model gave to the true next token. This is the loss of [classification with a softmax](/posts/linear-models/). Each position is a classification problem whose classes are all the tokens in the vocabulary. The first token has nothing before it, so it is given and not predicted. With $n$ predicted tokens, the loss for the text is the average
 
@@ -96,7 +96,7 @@ Until now, a token was a word. Words make a poor choice in practice. A language 
 
 Subword tokens sit in between. Common words get a token of their own, and rare words are built from a few pieces. The usual way to find the pieces is byte-pair encoding (BPE). It starts with single characters and then repeats one step. Count every pair of neighbouring tokens in the training text, and merge the most frequent pair into a new token. Each merge adds one token to the vocabulary and makes the text shorter.
 
-Here is BPE run for real on a tiny corpus of 12 sentences in the toy language, with a few word forms added that aren't among its 19 words, such as "cats", "birds" and "chase". Two of the sentences are "the cats chase the birds" and "the dog eats meat". Each word starts with a marker `_` for the space in front of it, so the start of a word stays different from the middle. The table shows the first 14 merges.
+Here is BPE run for real on a tiny corpus of 12 sentences in the [toy language](/posts/embeddings/) of animals, foods and verbs, with a few word forms added that aren't among its 19 words, such as "cats", "birds" and "chase". Two of the sentences are "the cats chase the birds" and "the dog eats meat". Each word starts with a marker `_` for the space in front of it, so the start of a word stays different from the middle. The table shows the first 14 merges.
 
 | step | merged pair | new token | times in the text |
 | ---: | :--- | :--- | ---: |
@@ -119,7 +119,7 @@ After 14 merges, the corpus is 124 tokens long instead of 257 symbols. The most 
 
 The pieces are found by counting alone, and some of them make sense. "cats" becomes `_cat` `s`, "birds" becomes `_bird` `s` and "eats" becomes `_eat` `s`, so the plural and the verb ending get split off without anyone saying what an ending is. Others don't make sense. "meat" becomes `_m` `eat`, because "eat" is frequent and "meat" contains it. BPE knows nothing about meaning, only about which letters often stand side by side.
 
-A new text is tokenized by applying the same merges in the same order. A word that isn't in these 12 sentences, like "likes", simply stays in smaller pieces, here single letters, `_` `l` `i` `k` `e` `s`. Nothing is ever unknown, because every word can be spelled with the alphabet.
+A new text is tokenized by applying the same merges in the same order. A word that isn't in these 12 sentences, like "likes", stays in smaller pieces, here single letters, `_` `l` `i` `k` `e` `s`. Nothing is ever unknown, because every word can be spelled with the alphabet.
 
 Real tokenizers do the same on a large amount of text, with tens of thousands of merges, and the vocabulary ends up with roughly 50,000 to 200,000 tokens. In English, a common word is usually one token, and on average a token is about three quarters of a word.
 
@@ -129,7 +129,7 @@ A model straight out of pretraining is called a base model. It continues text th
 
 ## Transfer learning
 
-Further training works well because a pretrained model has learned far more than the task asked for. To predict the next token well across trillions of tokens, the model has to pick up spelling, grammar, which words mean similar things, facts that appear often, and some of the reasoning that links one sentence to the next. All of that is stored in its weights, and it can be reused for other tasks. Reusing a model trained on one task for another is [transfer learning](/posts/embeddings/), the idea shown earlier with a CNN's last hidden layer.
+Further training works well because a pretrained model has learned far more than the task asked for. To predict the next token well across trillions of tokens, the model has to pick up spelling, grammar, which words mean similar things, facts that appear often, and some of the reasoning that links one sentence to the next. All of that is stored in its weights, and it can be reused for other tasks. Reusing a model trained on one task for another is [transfer learning](/posts/embeddings/), as when a trained CNN gets only a new last layer for a new task.
 
 The usual way is fine-tuning. Start from the pretrained weights instead of random ones, and continue training on a small labelled dataset for the new task, usually with a small [learning rate](/posts/training-neural-networks/) so the existing knowledge isn't overwritten.
 

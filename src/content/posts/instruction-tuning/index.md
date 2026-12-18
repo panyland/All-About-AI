@@ -19,7 +19,7 @@ It is done in two steps. First the model is trained on answers that people wrote
 
 A language model reads and writes one sequence of tokens, so a conversation first has to be written as a single text in which the model can tell who is speaking.
 
-Two new tokens mark the speaker. `<user>` comes before what the person writes and `<assistant>` before what the model writes. The model's turn ends with `<end>`, the token that already closes a text in the [toy language](/posts/embeddings/) used so far. The running example of this note is one question and its answer in that language:
+Two new tokens mark the speaker. `<user>` comes before what the person writes and `<assistant>` before what the model writes. The model's turn ends with `<end>`, the token that already closes a text in the [toy language](/posts/embeddings/), a made-up language of a few animals, foods and verbs. The running example of this note is one question and its answer in that language:
 
 ```
 <user> what does the cat eat ? <assistant> the cat eats fish . <end>
@@ -64,7 +64,7 @@ The comparisons are collected once, and there are tens of thousands of them. The
 
 The fix is a second network that learns from the comparisons to judge as the people did, and then judges in their place. It is called the reward model. It reads a prompt with one answer and gives one number, the score, written $r(y)$ for an answer $y$. A higher score means an answer that people would more likely prefer.
 
-Any network that reads a text and gives out one number could do this job. In practice the reward model is a [transformer](/posts/attention-and-transformers/), built like the [food classifier](/posts/large-language-models/#transfer-learning) of the large language models note. It starts as a copy of the pretrained model, and its output layer is replaced by a single linear layer that turns the vector at the last position into one number. From then on it has its own weights, apart from the language model that writes the answers.
+Any network that reads a text and gives out one number could do this job. In practice the reward model is a [transformer](/posts/attention-and-transformers/), built like the [food classifier](/posts/large-language-models/#transfer-learning), a pretrained model given a new output layer to tell whether a sentence is about food. It starts as a copy of the pretrained model, and its output layer is replaced by a single linear layer that turns the vector at the last position into one number. From then on it has its own weights, apart from the language model that writes the answers.
 
 The reward model scores one answer, but the data holds comparisons between two. So in training it scores both answers of a comparison, each on its own. Write $y_w$ for the better answer, the winner, and $y_l$ for the worse one, the loser. The difference of the two scores goes through the [sigmoid](/posts/linear-models/#the-sigmoid), which turns it into the probability that the winner is preferred, and the loss is the cross-entropy, the negative logarithm of that probability:
 
@@ -87,7 +87,7 @@ Only differences between scores matter. Adding 10 to every score would change no
 
 With the frozen reward model, the language model can be trained by [reinforcement learning](/posts/reinforcement-learning/). The method is called reinforcement learning from human feedback (RLHF). The human feedback is the comparisons, and it reaches the language model through the reward model's scores.
 
-The previous note [set up the picture](/posts/reinforcement-learning/#language-models-are-policies-too). The language model is the policy, one episode is one answer, and the reward comes at the end, as the score of the whole answer. Write $\pi(y)$ for the probability that the model gives answer $y$ to a prompt. The training is a loop, and no person takes part in it:
+In reinforcement learning, a language model [is a policy](/posts/reinforcement-learning/#language-models-are-policies-too), one episode is one answer, and the reward comes at the end, as the score of the whole answer. Write $\pi(y)$ for the probability that the model gives answer $y$ to a prompt. The training is a loop, and no person takes part in it:
 
 1. Take a prompt. No written answer is needed.
 2. The language model samples an answer $y$.

@@ -20,7 +20,7 @@ with the constraint written so that it says $g = 0$. For probabilities that add 
 
 Take the bowl $f(x, y) = (x - 1.5)^2 + 2(y - 1)^2$, lowest at $(1.5, 1)$, and require the point to stay on the unit circle, $g(x, y) = x^2 + y^2 - 1 = 0$. The bowl's own minimum is off the circle, so the question is which point on the circle is lowest.
 
-Think of the circle as a rail and walk along it on the contour map of $f$. Most of the time, the rail crosses the contour lines, so one way along it goes downhill and the walk can continue. The walk can only stop where the rail doesn't cross a contour line but just touches one. There, moving along the rail either way doesn't change $f$ at first.
+Think of the circle as a rail and walk along it on the contour map of $f$. Most of the time, the rail crosses the contour lines, so one way along it goes downhill and the walk can continue. The walk can only stop where the rail doesn't cross a contour line but only touches one. There, moving along the rail either way doesn't change $f$ at first.
 
 Touching has a simple meaning in terms of gradients. The [gradient](/posts/partial-derivatives-and-the-gradient/) of $f$ is perpendicular to the contour line of $f$, and the gradient of $g$ is perpendicular to the circle, which is a contour line of $g$. Where the two curves touch, they have the same direction, so the two gradients lie along the same line:
 
@@ -59,7 +59,7 @@ Setting its partial derivatives with respect to the parameters to zero gives $\n
 
 ## Shares that add up to 1
 
-[Maximum likelihood](/posts/maximum-likelihood-estimation/) for a yes/no value had one parameter $p$, with $1 - p$ for the other outcome, so the constraint was built in. With more outcomes, it has to be added. Take 100 images from four sources, the [phone, AI, scanner and screenshot](/posts/entropy/) from earlier, with counts 52, 23, 15 and 10. The log-likelihood is $\sum_i k_i \ln p_i$, and the shares must add up to 1. The Lagrangian is
+[Maximum likelihood](/posts/maximum-likelihood-estimation/) for a yes/no value had one parameter $p$, with $1 - p$ for the other outcome, so the constraint was built in. With more outcomes, it has to be added. Take 100 images from four [sources](/posts/entropy/), phone, AI, scanner and screenshot, with counts 52, 23, 15 and 10. The log-likelihood is $\sum_i k_i \ln p_i$, and the shares must add up to 1. The Lagrangian is
 
 $$
 L = \sum_i k_i \ln p_i - \lambda \Big( \sum_i p_i - 1 \Big)
@@ -75,9 +75,9 @@ The multiplier also says how much the constraint costs. If the constraint is loo
 
 The eigenvectors of the [covariance matrix](/posts/covariance-and-correlation/) point along the directions where the data spreads most and least. Lagrange multipliers show why.
 
-Take a direction $\mathbf{u} = (a, b)$ and project every data point onto it. For height $X$ and weight $Y$, the projection is $aX + bY$, and its variance is $a^2 \operatorname{Var}(X) + 2ab \operatorname{Cov}(X, Y) + b^2 \operatorname{Var}(Y)$, which is $\mathbf{u} \cdot \Sigma \mathbf{u}$ with the covariance matrix $\Sigma$. The direction of largest spread maximises this. Without a constraint, making $\mathbf{u}$ longer makes the variance as large as you like, so $\mathbf{u}$ must have length 1, $g(\mathbf{u}) = \mathbf{u} \cdot \mathbf{u} - 1 = 0$.
+Take a direction $\mathbf{u} = (a, b)$ and project every data point onto it. For the height $X$ and weight $Y$ of a group of women, the projection is $aX + bY$, and its variance is $a^2 \operatorname{Var}(X) + 2ab \operatorname{Cov}(X, Y) + b^2 \operatorname{Var}(Y)$, which is $\mathbf{u} \cdot \Sigma \mathbf{u}$ with the covariance matrix $\Sigma$. The direction of largest spread maximises this. Without a constraint, making $\mathbf{u}$ longer makes the variance as large as you like, so $\mathbf{u}$ must have length 1, $g(\mathbf{u}) = \mathbf{u} \cdot \mathbf{u} - 1 = 0$.
 
-The gradient of $\mathbf{u} \cdot \Sigma \mathbf{u}$ is $2\Sigma\mathbf{u}$, and the gradient of $g$ is $2\mathbf{u}$. The Lagrange condition is therefore
+The gradient of $\mathbf{u} \cdot \Sigma \mathbf{u}$ is $2\Sigma\mathbf{u}$, and the gradient of $g$ is $2\mathbf{u}$. So the Lagrange condition is
 
 $$
 \Sigma \mathbf{u} = \lambda \, \mathbf{u}
@@ -89,8 +89,8 @@ For height and weight, $\Sigma$ had variances 49 and 100 and covariance 35. Alon
 
 ## Inequality constraints
 
-Some constraints are inequalities, $g(\theta) \le 0$, such as a parameter that must not be negative. Then there are two cases. If the best point is strictly inside the allowed region, the constraint doesn't matter there, and it is an ordinary minimum with $\nabla f = 0$. If the best point is on the boundary, $g = 0$, it is the case above, with one extra condition. Going downhill must lead out of the allowed region, otherwise the search could go lower without leaving it. So $-\nabla f$ points out of the region and $\nabla f$ points into it, against $\nabla g$, which means $\lambda \le 0$ in $\nabla f = \lambda \nabla g$. Either way, the constraint is either inactive, with $\lambda = 0$, or active and holding $f$ back.
+Some constraints are inequalities, $g(\theta) \le 0$, such as a parameter that must not be negative. Then there are two cases. If the best point is strictly inside the allowed region, the constraint doesn't matter there, and it is an ordinary minimum with $\nabla f = 0$. If the best point is on the boundary, $g = 0$, it is the case above, with one extra condition. Going downhill must lead out of the allowed region, otherwise the search could go lower without leaving it. So $-\nabla f$ points out of the region and $\nabla f$ points into it, against $\nabla g$, which means $\lambda \le 0$ in $\nabla f = \lambda \nabla g$. So the constraint is either inactive, with $\lambda = 0$, or active and holding $f$ back.
 
 ## Summary
 
-Simply put, a constraint keeps the parameters on a curve or surface $g = 0$, and the best point on it is where the curve touches a contour line of $f$ instead of crossing it. There, the gradients line up, $\nabla f = \lambda \nabla g$, and the Lagrange multiplier $\lambda$ says how much loosening the constraint would change the best value. Applied to shares that add up to 1, the method gives the sample shares as maximum likelihood estimates, and applied to a direction of length 1, it shows that the directions of largest variance are the eigenvectors of the covariance matrix. In all of these notes, the function to minimize was handed over ready-made. The [next stage](/posts/what-is-machine-learning/) asks where it comes from, and the answer is data.
+A constraint keeps the parameters on a curve or surface $g = 0$, and the best point on it is where the curve touches a contour line of $f$ instead of crossing it. There, the gradients line up, $\nabla f = \lambda \nabla g$, and the Lagrange multiplier $\lambda$ says how much loosening the constraint would change the best value. Applied to shares that add up to 1, the method gives the sample shares as maximum likelihood estimates, and applied to a direction of length 1, it shows that the directions of largest variance are the eigenvectors of the covariance matrix. In all of these notes, the function to minimise was handed over ready-made. [Machine learning](/posts/what-is-machine-learning/) asks where it comes from, and the answer is data.

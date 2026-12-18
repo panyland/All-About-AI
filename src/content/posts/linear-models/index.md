@@ -18,7 +18,7 @@ The sum $z$ is called the score. Linear regression, logistic regression and Pois
 
 ## Linear regression
 
-Linear regression uses the score as the prediction directly, $\hat{y} = \mathbf{w} \cdot \mathbf{x} + b$. With one feature, this is the line $\hat{y} = c + mt$ that has come up again and again. [Least squares](/posts/least-squares/) found its best parameters with the normal equations, maximum likelihood showed that squared error is the right loss when the noise is normal, and the [previous note](/posts/what-is-machine-learning/) put it all into the language of machine learning.
+Linear regression uses the score as the prediction directly, $\hat{y} = \mathbf{w} \cdot \mathbf{x} + b$. With one feature, this is the line $\hat{y} = c + mt$. [Least squares](/posts/least-squares/) finds its best parameters with the normal equations, maximum likelihood shows that squared error is the right loss when the noise is normal, and [machine learning](/posts/what-is-machine-learning/) calls the line a model and the squared error its loss.
 
 With more features, nothing changes except the size. Each data point becomes a row of the matrix $A$, with a 1 for the bias and one column per feature, and the same normal equations give the best weights. With two features, the model is a plane instead of a line.
 
@@ -32,7 +32,7 @@ $$
 
 in thousands of euros. Each weight says how much the prediction changes when its feature grows by one unit and the other features stay the same. One more square metre adds 2.45 thousand euros, and one more year takes away 1.13 thousand, for houses of the same size.
 
-The word "linear" means linear in the weights, not in the features. A feature can be anything computed from the data, such as $t^2$ or $\log t$. The model $\hat{y} = w_1 t + w_2 t^2 + b$ draws a parabola, but it is still a weighted sum of its features, so least squares still works exactly the same way. The degree-7 curve in the previous note was a linear model of this kind, with $t, t^2, \dots, t^7$ as features.
+The word "linear" means linear in the weights, not in the features. A feature can be anything computed from the data, such as $t^2$ or $\log t$. The model $\hat{y} = w_1 t + w_2 t^2 + b$ draws a parabola, but it is still a weighted sum of its features, so least squares still works exactly the same way. The degree-7 curve that [went through all 8 of its training points](/posts/what-is-machine-learning/) was a linear model of this kind, with $t, t^2, \dots, t^7$ as features.
 
 ## A line can't give a probability
 
@@ -52,7 +52,7 @@ $$
 \sigma(z) = \frac{1}{1 + e^{-z}}
 $$
 
-For a large positive score, $e^{-z}$ is close to 0 and $\sigma(z)$ is close to 1. For a large negative score, $e^{-z}$ is huge and $\sigma(z)$ is close to 0. At $z = 0$ it is exactly 0.5. In between it rises smoothly, through 0.12 at $z = -2$, 0.88 at $z = 2$ and 0.98 at $z = 4$. Simply put, the sigmoid turns any score into a probability, without changing which score is larger.
+For a large positive score, $e^{-z}$ is close to 0 and $\sigma(z)$ is close to 1. For a large negative score, $e^{-z}$ is huge and $\sigma(z)$ is close to 0. At $z = 0$ it is exactly 0.5. In between it rises smoothly, through 0.12 at $z = -2$, 0.88 at $z = 2$ and 0.98 at $z = 4$. The sigmoid turns any score into a probability, without changing which score is larger.
 
 Logistic regression is this sigmoid of a linear score:
 
@@ -62,7 +62,7 @@ $$
 
 The linear part does the same job as before, and the sigmoid only translates its output. A high score means the model is confident the email is spam, a low score that it isn't, and a score near 0 that it can't tell.
 
-The score has a meaning of its own. Solving $p = \sigma(z)$ for $z$ gives $z = \ln \frac{p}{1 - p}$, the logarithm of the odds. The odds $\frac{p}{1-p}$ compare the chance of spam to the chance of not spam, so $p = 0.8$ means odds of 4 to 1. Logistic regression is therefore linear regression for the log-odds, and each weight says how much the log-odds change when its feature grows by one.
+The score has a meaning of its own. Solving $p = \sigma(z)$ for $z$ gives $z = \ln \frac{p}{1 - p}$, the logarithm of the odds. The odds $\frac{p}{1-p}$ compare the chance of spam to the chance of not spam, so $p = 0.8$ means odds of 4 to 1. So logistic regression is linear regression for the log-odds, and each weight says how much the log-odds change when its feature grows by one.
 
 ## Training with cross-entropy
 
@@ -72,7 +72,7 @@ $$
 L(\mathbf{w}, b) = -\frac{1}{n} \sum_{i=1}^{n} \big( y_i \ln p_i + (1 - y_i) \ln (1 - p_i) \big)
 $$
 
-which is the [cross-entropy](/posts/entropy/), the same one the entropy note used for 7 cats and 3 dogs. Only one of the two terms is there for each email, $\ln p_i$ for spam and $\ln(1 - p_i)$ for normal email, so the loss is the average surprise of the model at the true labels.
+which is the [cross-entropy](/posts/entropy/), the same one that scored a guess against a sample of 7 cats and 3 dogs. Only one of the two terms is there for each email, $\ln p_i$ for spam and $\ln(1 - p_i)$ for normal email, so the loss is the average surprise of the model at the true labels.
 
 Unlike least squares, this has no formula for the minimum, so it is found with [gradient descent](/posts/gradient-descent/). The gradient comes out surprisingly simple. The sigmoid has the derivative $\sigma'(z) = \sigma(z)\,(1 - \sigma(z))$, which is $p(1 - p)$, and by the [chain rule](/posts/the-chain-rule/) it cancels against the $1/p$ and $1/(1-p)$ from the derivative of the logarithms. What is left is
 
@@ -121,7 +121,7 @@ The largest score gets the largest probability, and with two classes it is the s
 
 ## Poisson regression
 
-Some targets are counts, like the number of requests a website gets per minute, the example from the maximum likelihood note. A count can't be negative, so a straight line is wrong again, but for a different reason than with probabilities. Counts have no upper limit, only a lower one at zero.
+Some targets are counts, like the number of requests a website gets per minute, the example that maximum likelihood was applied to. A count can't be negative, so a straight line is wrong again, but for a different reason than with probabilities. Counts have no upper limit, only a lower one at zero.
 
 The fix is the same trick with a different function. Poisson regression takes the exponential of the score as the expected count:
 
@@ -136,7 +136,7 @@ The exponential is always positive, however negative the score gets. It also tur
 All three models are built the same way, from three choices:
 
 1. A linear score $z = \mathbf{w} \cdot \mathbf{x} + b$.
-2. A function that turns the score into the mean of the target, so that the prediction lands in the range the target can actually take.
+2. A function that turns the score into the mean of the target, so that the prediction lands in the range the target can take.
 3. A distribution for the target around that mean, which gives the loss through maximum likelihood.
 
 | model | target | distribution | score to mean | loss |
@@ -147,11 +147,11 @@ All three models are built the same way, from three choices:
 
 Models built this way are called generalized linear models (GLMs). The inverse of the function in the "score to mean" column, the one that takes the mean back to the score, is called the link function. For logistic regression it is the log-odds, and for Poisson regression the logarithm. The same recipe works for other targets too, such as waiting times or proportions, by picking a distribution that fits them.
 
-Simply put, the linear score does the actual work of weighing the features, and the rest only adapts it to the kind of target. That is why the idea is so useful. One model with one kind of gradient covers numbers, classes and counts, and its weights can always be read off as the effect of one feature with the others held fixed.
+The linear score does the work of weighing the features, and the rest only adapts it to the kind of target. That is why the idea is so useful. One model with one kind of gradient covers numbers, classes and counts, and its weights can always be read off as the effect of one feature with the others held fixed.
 
 ## What a straight cut can't do
 
-The price of that simplicity is the same in all three. The score is a weighted sum, so each feature can only push it up or down at a fixed rate, and a classifier's boundary is always flat. New features like $t^2$ or the product of two features can bend it, as in the degree-7 curve, but a person has to choose them by hand, and choosing too many brings its own problem, as the [next note](/posts/overfitting-and-generalization/) shows. The methods after that find curved boundaries in other ways, and [neural networks](/posts/multilayer-perceptron/) finally learn the features themselves.
+The price of that simplicity is the same in all three. The score is a weighted sum, so each feature can only push it up or down at a fixed rate, and a classifier's boundary is always flat. New features like $t^2$ or the product of two features can bend it, as in the degree-7 curve, but a person has to choose them by hand, and choosing too many leads to [overfitting](/posts/overfitting-and-generalization/). The methods after that find curved boundaries in other ways, and [neural networks](/posts/multilayer-perceptron/) finally learn the features themselves.
 
 ## Summary
 

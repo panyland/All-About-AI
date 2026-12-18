@@ -14,13 +14,13 @@ A residual network is a neural network in which each layer adds its output to it
 
 ## Deeper isn't automatically better
 
-[Convolutional networks](/posts/convolutional-neural-networks/) stacked layers so that later ones could see more of the image and combine simple features into complex ones. More layers should then mean a more capable network, and at worst one that is just as good, since extra layers could simply learn to pass their input through unchanged.
+[Convolutional networks](/posts/convolutional-neural-networks/) stacked layers so that later ones could see more of the image and combine simple features into complex ones. More layers should then mean a more capable network, and at worst one that is just as good, since extra layers could learn to pass their input through unchanged.
 
-In practice, plain networks stop improving after a certain depth and then get worse, which is called the degradation problem. The test is the [toy problem](/posts/training-neural-networks/) from earlier, 150 points with two features, split by the wavy curve $x_2 = 0.8 \sin(2x_1)$, with 8 % of the labels flipped. Every network here has hidden layers of 32 ReLU neurons and is trained with the same data and settings as the first run in that note, with Adam, a learning rate of 0.01, mini-batches of 32 and 200 epochs. Every number here is an average over three runs, so it differs slightly from that note's single run (83.5 % of the validation points for 2 hidden layers here, 84.2 % there).
+In practice, plain networks stop improving after a certain depth and then get worse, which is called the degradation problem. The test is a [toy problem](/posts/training-neural-networks/) of 150 points with two features, split by the wavy curve $x_2 = 0.8 \sin(2x_1)$, with 8 % of the labels flipped. Every network here has hidden layers of 32 ReLU neurons and is trained with the same data and settings as the first run on that problem, with Adam, a learning rate of 0.01, mini-batches of 32 and 200 epochs. Every number here is an average over three runs, so it differs slightly from the single run there (83.5 % of the validation points for 2 hidden layers here, 84.2 % there).
 
 The network with 2 hidden layers classifies 91.8 % of the training points correctly, and the one with 50 layers only 60.7 %. The true curve itself gets 90.7 % of the training points, so the small network already fits a few of the flipped labels. At 50 layers, every run ends up giving every point the larger class.
 
-This isn't [overfitting](/posts/overfitting-and-generalization/). An overfit network does better on its training points, not worse. The 50-layer network has many more parameters than it needs, but the optimization can't find good values for them. Simply put, the deep network isn't too flexible but too hard to train.
+This isn't [overfitting](/posts/overfitting-and-generalization/). An overfit network does better on its training points, not worse. The 50-layer network has many more parameters than it needs, but the optimization can't find good values for them. The deep network isn't too flexible but too hard to train.
 
 ## Why the deep network fails
 
@@ -52,7 +52,7 @@ Skip connections alone don't solve the problem, though. Each block adds an $F(\m
 
 ## Batch normalization
 
-The input features were [standardized earlier](/posts/training-neural-networks/), so that every feature had mean 0 and standard deviation 1. Batch normalization does the same for the scores inside the network, at every layer and every training step.
+[Standardizing](/posts/training-neural-networks/) the input features gives every feature mean 0 and standard deviation 1. Batch normalization does the same for the scores inside the network, at every layer and every training step.
 
 For one neuron, take its scores $z_1, \dots, z_B$ for the $B$ examples in the mini-batch. Batch normalization subtracts their mean, divides by their standard deviation, and then scales and shifts the result:
 
@@ -72,7 +72,7 @@ The animation shows batch normalization on a mini-batch of 4 examples, in a laye
 <figcaption>Batch normalization goes down each column. Every neuron is standardized over the examples in the mini-batch, so all neurons end up on the same scale.</figcaption>
 </figure>
 
-Simply put, however the weights change during training, each neuron's scores arrive at the activation with a size the network chose, not one that drifts with every update. In practice, this lets networks train with larger learning rates and makes them less sensitive to the starting weights. Why it helps so much is still debated, but keeping the values in a steady range is the clearest effect.
+However the weights change during training, each neuron's scores arrive at the activation with a size the network chose, not one that drifts with every update. In practice, this lets networks train with larger learning rates and makes them less sensitive to the starting weights. Why it helps so much is still debated, but keeping the values in a steady range is the clearest effect.
 
 At test time, a prediction for one point can't depend on which other points happen to be in its batch. So during training, each neuron also keeps a running average of $\mu$ and $\sigma^2$ over the batches, and at test time those averages are used instead. The same point then always gets the same answer.
 
@@ -95,7 +95,7 @@ The animation uses the same scores as before. This time each row is one example,
 
 Each example is normalized on its own, so the other examples in the batch don't matter. Training and testing compute exactly the same thing, a batch of one works fine, and each time step of a sequence can be normalized separately. This makes layer normalization the usual choice for networks that read sequences, while batch normalization remained the usual choice for CNNs.
 
-The two animations end with different numbers, because each one keeps something different. After batch normalization, the differences between the examples remain, and example 1 is still above the batch average in most neurons. After layer normalization, examples 2 and 4 no longer have smaller scores than examples 1 and 3, but the pattern within each example remains, and neuron 5 is the largest in every row. Simply put, batch normalization compares each example with the rest of the batch, and layer normalization compares each neuron with the rest of its layer.
+The two animations end with different numbers, because each one keeps something different. After batch normalization, the differences between the examples remain, and example 1 is still above the batch average in most neurons. After layer normalization, examples 2 and 4 no longer have smaller scores than examples 1 and 3, but the pattern within each example remains, and neuron 5 is the largest in every row. Batch normalization compares each example with the rest of the batch, and layer normalization compares each neuron with the rest of its layer.
 
 Normalization alone doesn't make the plain network trainable, though, as the table below shows. With batch normalization, the gradient now explodes instead of vanishing, and at the first step of the 50-layer network it is about 10,000 times larger in the first layer than in the last. Normalization keeps the values in range on the way forward, but the gradient still has to pass through 50 multiplications on the way back.
 

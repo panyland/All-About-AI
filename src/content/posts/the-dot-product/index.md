@@ -8,7 +8,7 @@ stage: foundations
 draft: false
 ---
 
-One important vector operation that we run into in many applications is the dot product. Algebraically, it is calculated by multiplying the matching components of two vectors and adding the results up.
+The dot product of two vectors is calculated by multiplying their matching components and adding the results up.
 
 $$
 \mathbf{a} \cdot \mathbf{b} = a_1 b_1 + a_2 b_2 + \dots + a_n b_n
@@ -16,7 +16,7 @@ $$
 
 For example, $(2, 1) \cdot (1, 3) = 2 \cdot 1 + 1 \cdot 3 = 5$. Two things follow from the formula. Both vectors must have the same number of components, and the result is a single number (a scalar), not a vector.
 
-The calculation itself shows up in everyday data. Buy 2 coffees, 1 sandwich and 3 bananas, with prices 1.50 €, 3.00 € and 0.80 €, and the total cost is the dot product of the quantities and the prices, $(2, 1, 3) \cdot (1.5, 3, 0.8) = 3 + 3 + 2.4 = 8.40$ €. However, the more important part is the geometric intuition, and the idea of the dot product as a measure of similarity between two vectors.
+The calculation itself shows up in everyday data. Buy 2 coffees, 1 sandwich and 3 bananas, with prices 1.50 €, 3.00 € and 0.80 €, and the total cost is the dot product of the quantities and the prices, $(2, 1, 3) \cdot (1.5, 3, 0.8) = 3 + 3 + 2.4 = 8.40$ €. But the more important part is the geometric view, where the dot product measures how similar two vectors are.
 
 ## The geometric view
 
@@ -28,7 +28,7 @@ $$
 
 Check it with the example above. The lengths are $\|(2, 1)\| = \sqrt{5}$ and $\|(1, 3)\| = \sqrt{10}$, and the angle between the vectors is 45°, so the formula gives $\sqrt{5} \cdot \sqrt{10} \cdot \cos 45° = \sqrt{50} \cdot 0.707 = 5$, the same number as before. Showing that the two formulas always agree takes a bit of trigonometry (the law of cosines), which is skipped here.
 
-Lengths are never negative, so the sign of the dot product comes from $\cos \theta$ alone. The cosine is 1 when the angle is 0°, 0 at 90° and $-1$ at 180°. Simply put:
+Lengths are never negative, so the sign of the dot product comes from $\cos \theta$ alone. The cosine is 1 when the angle is 0°, 0 at 90° and $-1$ at 180°. So the dot product is:
 
 - **Positive**: the vectors point roughly the same way (angle under 90°).
 - **Zero**: the vectors are perpendicular (exactly 90°). Perpendicular vectors are also called orthogonal.
@@ -57,7 +57,7 @@ Take four users of a music service, each described by how many hours a week they
 
 Like A, B mostly listens to rock, so $\mathbf{a} \cdot \mathbf{b} = 30 + 6 = 36$. C mostly listens to jazz, so $\mathbf{a} \cdot \mathbf{c} = 6 + 12 = 18$. The dot product rates B as more similar to A than C is, as it should.
 
-The problem is that the dot product also grows with the length of the vectors. D has exactly the same taste as A, three times as much rock as jazz, but listens three times as much. So $\mathbf{b} \cdot \mathbf{d} = 90 + 18 = 108$, three times $\mathbf{b} \cdot \mathbf{a}$, and D looks much more similar to B than A does, just because D listens more.
+The problem is that the dot product also grows with the length of the vectors. D has exactly the same taste as A, three times as much rock as jazz, but listens three times as much. So $\mathbf{b} \cdot \mathbf{d} = 90 + 18 = 108$, three times $\mathbf{b} \cdot \mathbf{a}$, and D looks much more similar to B than A does, only because D listens more.
 
 The fix is to divide by the lengths. What remains is $\cos \theta$, called the cosine similarity:
 
@@ -90,6 +90,10 @@ For example, with $\mathbf{a} = (4, 2)$ and $\mathbf{b} = (1, 3)$, the dot produ
 
 ![Vector a = (4, 2) and vector b = (1, 3), with a dashed line dropping from the tip of b at a right angle onto a, landing at (2, 1); the shadow from the origin to (2, 1) is highlighted](./figures/projection.svg "The projection of b onto a is the shadow of b on the line of a. Here it ends at (2, 1).")
 
-The formula becomes even simpler when $\mathbf{a}$ has length 1 (a unit vector). Then there is nothing to divide by, and the dot product is the length of the shadow. For example, $(1, 0)$ is the unit vector along the $x$ axis, and $(1, 0) \cdot (6, 2) = 6$, which is exactly the first component of $(6, 2)$. So the components of a vector are themselves dot products, each one measuring how much of the vector lies along one axis.
+The formula is simpler when $\mathbf{a}$ has length 1 (a unit vector). Then there is nothing to divide by, and the dot product is the length of the shadow. For example, $(1, 0)$ is the unit vector along the $x$ axis, and $(1, 0) \cdot (6, 2) = 6$, which is exactly the first component of $(6, 2)$. So the components of a vector are themselves dot products, each one measuring how much of the vector lies along one axis.
 
 The same works for any direction, not only the axes. In the music data, the unit vector $(0.71, 0.71)$ points along the diagonal, halfway between rock and jazz, and the dot product with it measures how much a user listens in total. It gives $(0.71, 0.71) \cdot (6, 2) \approx 5.7$ for A and $(0.71, 0.71) \cdot (1, 6) \approx 5.0$ for C. Picking a direction and taking dot products with it turns every vector into one number that summarises it along that direction.
+
+## Summary
+
+The dot product of two vectors is the sum of the products of their matching components, and it is a single number. It also equals the product of the two lengths and the cosine of the angle between the vectors, so it is positive when they point roughly the same way, zero when they are perpendicular and negative when they point roughly opposite ways. Dividing the dot product by the two lengths gives the cosine similarity, which depends only on the directions of the vectors and not on their lengths. The dot product with a unit vector is the length of the shadow, or projection, of the other vector along it.

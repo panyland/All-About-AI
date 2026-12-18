@@ -10,7 +10,7 @@ draft: false
 
 A reasoning model is a language model that writes out its working before it answers. It first produces a stretch of text in which it goes through the question step by step, called the thinking, and only then the answer. This makes it much better at questions that take several steps, such as a calculation, a proof or a program.
 
-The [previous note](/posts/in-context-learning/) ended with the context, the one text that holds everything the model knows about a conversation. So far, people and the application wrote that text. Here the model writes a part of it for itself.
+The [context](/posts/in-context-learning/) is the one text that holds everything a model knows about a conversation. So far, people and the application wrote that text. Here the model writes a part of it for itself.
 
 ## One token, one pass
 
@@ -52,7 +52,7 @@ Each step is one small operation, which a single pass can do. And each result, o
 
 The written text works as the model's scratch paper. It also means that the amount of computation is no longer fixed. The direct answer "401 ." was 2 tokens, so 2 passes. The four steps are 24 tokens and the answer "396 ." is 2 more, so 26 passes, 13 times as many. A harder question gets more steps, and with them more passes.
 
-Writing the steps before the answer is called chain of thought. An ordinary assistant already does it when the prompt asks for it, for example with "think step by step" after the question. This is an instruction in the prompt, as [seen earlier](/posts/in-context-learning/#a-task-given-by-examples). The assistant can follow it because its pretraining text held many worked solutions, so steps followed by a result are a probable continuation.
+Writing the steps before the answer is called chain of thought. An ordinary assistant already does it when the prompt asks for it, for example with "think step by step" after the question. This is an [instruction in the prompt](/posts/in-context-learning/#a-task-given-by-examples). The assistant can follow it because its pretraining text held many worked solutions, so steps followed by a result are a probable continuation.
 
 Two things are missing. The assistant writes steps only when asked. And it has only learned what worked solutions look like, since nothing in its training ever checked whether its steps led to the right answer.
 
@@ -107,7 +107,7 @@ The training doesn't start from nothing. It starts from an assistant that can al
 
 ## Thinking longer, and several times
 
-Thinking has a price. In the example the model wrote 13 times as many tokens as the direct answer needed, and a real reasoning model can write thousands of thinking tokens before an answer of a few sentences. Every one of them takes a pass through the network, has to be waited for, and takes up room in the [context window](/posts/in-context-learning/#the-system-prompt-and-the-context). Many applications therefore set a limit on the number of thinking tokens, higher for hard questions and lower for easy ones.
+Thinking has a price. In the example the model wrote 13 times as many tokens as the direct answer needed, and a real reasoning model can write thousands of thinking tokens before an answer of a few sentences. Every one of them takes a pass through the network, has to be waited for, and takes up room in the [context window](/posts/in-context-learning/#the-system-prompt-and-the-context). So many applications set a limit on the number of thinking tokens, higher for hard questions and lower for easy ones.
 
 A second way to spend more computation is to ask several times. The model [samples](/posts/large-language-models/#generating-text) its tokens, so the same question gives a different thinking each time, sometimes with a slip in it. The model is run several times on the same question, and the most common answer is taken. Five attempts that end in 396, 396, 376, 396 and 401 give 396. The attempts vote like the trees of a [random forest](/posts/random-forests-and-boosting/).
 
@@ -136,7 +136,7 @@ The reward exists only where an answer can be checked. A program can check a num
 
 And thinking only rearranges what the model already has, its weights and its context. It doesn't supply a fact the model never saw, and the model still does every calculation with the network itself, with no way to look something up or run a program.
 
-Putting facts the model never saw into its context is the subject of the [next note](/posts/retrieval-augmented-generation/).
+Putting facts the model never saw into its context is [retrieval-augmented generation](/posts/retrieval-augmented-generation/).
 
 ## Summary
 

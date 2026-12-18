@@ -30,7 +30,7 @@ $$
 \mathbf{h}_t = \tanh\big(W_x \mathbf{x}_t + W_h \mathbf{h}_{t-1} + \mathbf{b}\big)
 $$
 
-It is the layer from the multilayer perceptron note, with one extra input, its own output from the step before. It uses tanh instead of ReLU, which keeps the state between $-1$ and 1 however often it is fed back in. The hidden state starts at $\mathbf{h}_0 = \mathbf{0}$ before the first item. After the last step, an output layer turns the final hidden state into the answer, here a softmax over the four symbols, $\mathbf{p} = \text{softmax}(W_y \mathbf{h}_T + \mathbf{b}_y)$.
+It is an MLP layer with one extra input, its own output from the step before. It uses tanh instead of ReLU, which keeps the state between $-1$ and 1 however often it is fed back in. The hidden state starts at $\mathbf{h}_0 = \mathbf{0}$ before the first item. After the last step, an output layer turns the final hidden state into the answer, here a softmax over the four symbols, $\mathbf{p} = \text{softmax}(W_y \mathbf{h}_T + \mathbf{b}_y)$.
 
 The sizes are worth keeping track of. In the toy task, each input $\mathbf{x}_t$ has 8 numbers, and the hidden state has 16. So $W_x$ is a 16×8 matrix, taking 8 numbers to 16, and $W_h$ is 16×16, taking the old state to a new one of the same size. The output layer $W_y$ takes 16 numbers to 4. In all, the RNN has $128 + 256 + 16 + 64 + 4 = 468$ parameters, however long the sequence is.
 
@@ -45,11 +45,11 @@ Drawn out step by step like this, the RNN is unrolled. The unrolled picture look
 
 Training works as before. The loss is the cross-entropy of the answer, and the gradient comes from [backpropagation](/posts/backpropagation/) through the unrolled network, from the last step back to the first. This is called backpropagation through time.
 
-The only new thing is the shared weights. $W_h$ is used at every step, so it reaches the loss along many paths, one through each step. As the backpropagation note showed, where paths meet, their gradients add up. So the gradient of $W_h$ is the sum of its gradients at all the steps.
+The only new thing is the shared weights. $W_h$ is used at every step, so it reaches the loss along many paths, one through each step. Where paths meet, their [gradients add up](/posts/backpropagation/#branches-add-up). So the gradient of $W_h$ is the sum of its gradients at all the steps.
 
 ## Vanishing and exploding gradients
 
-For the toy task, the important gradient is the one that gets back to step 0, where the symbol is. Between the end and step 0 lie all the steps of the delay, and by the [chain rule](/posts/the-chain-rule/), going back one step multiplies the gradient by the derivative of that step. Each step gives the same kind of factor, $W_h$ times the slope of the tanh, where the slope is at most 1. Simply put, each factor stretches or shrinks the gradient by roughly the same amount.
+For the toy task, the important gradient is the one that gets back to step 0, where the symbol is. Between the end and step 0 lie all the steps of the delay, and by the [chain rule](/posts/the-chain-rule/), going back one step multiplies the gradient by the derivative of that step. Each step gives the same kind of factor, $W_h$ times the slope of the tanh, where the slope is at most 1. Each factor stretches or shrinks the gradient by roughly the same amount.
 
 Multiply many such factors, and the result shrinks or grows exponentially. If each step shrinks the gradient to 0.7 of its size, then after 50 steps it is $0.7^{50} \approx 10^{-8}$, a vanishing gradient. If each step grows it 1.3 times, it is $1.3^{50} \approx 500{,}000$, an exploding gradient. Only factors very close to 1 survive a long delay.
 
@@ -64,7 +64,7 @@ Exploding gradients are easier to handle. Before each step of gradient descent, 
 
 ## LSTM
 
-The long short-term memory (LSTM) network fixes this with a second state, the cell state $\mathbf{c}_t$, that runs along the sequence next to the hidden state. Simply put, the cell state is a conveyor belt. Information can be put on it, taken off it, or left alone, and left alone it rides along unchanged.
+The long short-term memory (LSTM) network fixes this with a second state, the cell state $\mathbf{c}_t$, that runs along the sequence next to the hidden state. The cell state works like a conveyor belt. Information can be put on it, taken off it, or left alone, and left alone it rides along unchanged.
 
 What happens to it is controlled by three gates. Each gate is a layer with a sigmoid, so it gives numbers between 0 and 1, one per cell, computed from the input and the previous hidden state like the RNN's update. A gate value multiplies whatever passes through it, so 0 blocks it and 1 lets it through.
 
@@ -98,7 +98,7 @@ The animation looks inside a trained LSTM, with a delay of 20. Four sequences di
 <figcaption>One cell of a trained LSTM on four sequences that differ only in their first symbol. The forget gate stays near 1, so the cell never loses what the symbol told it.</figcaption>
 </figure>
 
-At step 0, the four symbols push the cell in different directions. After that, the forget gate stays at 0.99 on average, so almost nothing is lost from one step to the next. This network doesn't just hold the value, it keeps pushing it further in the direction the symbol set, and the noise only adds small wiggles. Other cells split the symbols differently, and together they let the output layer tell all four apart.
+At step 0, the four symbols push the cell in different directions. After that, the forget gate stays at 0.99 on average, so almost nothing is lost from one step to the next. This network doesn't only hold the value, it keeps pushing it further in the direction the symbol set, and the noise only adds small wiggles. Other cells split the symbols differently, and together they let the output layer tell all four apart.
 
 ## GRU
 
@@ -108,7 +108,7 @@ $$
 \mathbf{h}_t = (1 - \mathbf{z}_t) \odot \mathbf{h}_{t-1} + \mathbf{z}_t \odot \tilde{\mathbf{h}}_t
 $$
 
-Where $\mathbf{z}_t$ is close to 0, the old value is simply kept, and the gradient passes back unchanged, as along the LSTM's cell state. A second gate, the reset gate, decides how much of the old state goes into the candidate. With three weighted layers, the GRU sits between the two in size. In practice, the LSTM and GRU usually perform about the same, and the GRU is a little cheaper.
+Where $\mathbf{z}_t$ is close to 0, the old value is kept, and the gradient passes back unchanged, as along the LSTM's cell state. A second gate, the reset gate, decides how much of the old state goes into the candidate. With three weighted layers, the GRU sits between the two in size. In practice, the LSTM and GRU usually perform about the same, and the GRU is a little cheaper.
 
 ## How far each one remembers
 

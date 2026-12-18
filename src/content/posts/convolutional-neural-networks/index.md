@@ -32,7 +32,7 @@ The animation uses an 8×8 image of 0s and 1s, a shape like the letter C, and a 
 <figcaption>A 3×3 filter sliding over an 8×8 image. Each position gives one cell of the 6×6 feature map, the sum of the nine products under the window.</figcaption>
 </figure>
 
-This filter computes the right column of the patch minus the left column. On a flat area, both are the same and the result is 0. Where the patch has dark pixels on the left and bright ones on the right, the left edge of the C, the result is large and positive, up to 3. On the right edges of the C it is negative. Simply put, the filter is a vertical edge detector, and the feature map is a picture of where the vertical edges are.
+This filter computes the right column of the patch minus the left column. On a flat area, both are the same and the result is 0. Where the patch has dark pixels on the left and bright ones on the right, the left edge of the C, the result is large and positive, up to 3. On the right edges of the C it is negative. The filter is a vertical edge detector, and the feature map is a picture of where the vertical edges are.
 
 The feature map is smaller than the image. A 3×3 filter fits in only 6 positions across an 8-pixel row, so an $n \times n$ image gives an $(n - 2) \times (n - 2)$ map. In general, a $k \times k$ filter on an $n \times n$ image gives a map of $(n - k + 1) \times (n - k + 1)$.
 
@@ -44,26 +44,26 @@ Different filters find different patterns. The figure applies four of them to th
 
 The horizontal-edge filter is the vertical one turned on its side, and it lights up along the top and bottom of the C. The diagonal filter responds most at the corners, where the edges are diagonal. The blur filter averages the 9 pixels, so its map is a softened copy of the image.
 
-A filter is just a neuron. It has 9 weights and a bias, computes a weighted sum of its inputs and passes it through an activation, usually ReLU, exactly as in the multilayer perceptron note. The difference is that the same neuron is applied at every position of the image, and its outputs at all positions together form the feature map. The maps above show the sums before the activation, which is why they still have negative values. So a vertical edge is found wherever it is, at the cost of 10 parameters, not one weight per pixel.
+A filter is a neuron. It has 9 weights and a bias, computes a weighted sum of its inputs and passes it through an activation, usually ReLU, exactly like a [neuron in an MLP](/posts/multilayer-perceptron/). The difference is that the same neuron is applied at every position of the image, and its outputs at all positions together form the feature map. The maps above show the sums before the activation, which is why they still have negative values. So a vertical edge is found wherever it is, at the cost of 10 parameters, not one weight per pixel.
 
 ## Learned, not designed
 
 The filters above were written by hand, and for decades that was how computer vision worked. In a CNN, the filter weights are parameters like any other, and [backpropagation](/posts/backpropagation/) finds them. The gradient of each filter weight adds up contributions from every position where the filter was used, since the same weight is shared by all of them.
 
-Nobody tells the network to look for edges, but in trained networks the first-layer filters end up looking very much like the edge and blur filters above, plus filters for colour changes and simple textures. Deeper layers combine these into corners, curves and parts, the "edges into parts into objects" that the multilayer perceptron note described.
+Nobody tells the network to look for edges, but in trained networks the first-layer filters end up looking very much like the edge and blur filters above, plus filters for colour changes and simple textures. Deeper layers combine these into corners, curves and parts, the "edges into parts into objects" of [representation learning](/posts/multilayer-perceptron/#why-deep-learning).
 
 ## Channels
 
 A layer uses many filters, not one. Each filter gives its own feature map, so a layer with 8 filters turns one image into 8 maps. These are stacked into one block of numbers with three dimensions, height, width and channels. The 8×8 image through 8 filters becomes a 6×6×8 block, 6×6 positions with 8 numbers at each.
 
-A colour image already has 3 channels, red, green and blue, so it is a block of $h \times w \times 3$ numbers from the start. A filter on a block with several channels has one 3×3 slice for each channel, so it is really 3×3×3. At each position, each slice is multiplied with its own channel's patch, and all 27 products plus the bias are added into one number. One filter therefore still gives one feature map, however many channels go in.
+A colour image already has 3 channels, red, green and blue, so it is a block of $h \times w \times 3$ numbers from the start. A filter on a block with several channels has one 3×3 slice for each channel, so it is 3×3×3. At each position, each slice is multiplied with its own channel's patch, and all 27 products plus the bias are added into one number. So one filter still gives one feature map, however many channels go in.
 
 <figure>
 <div class="linear-maps single"><channels-plot label="Top left: an input of three 5 by 5 grids of small numbers, labelled channel 1, 2 and 3, together 5 by 5 by 3. An orange 3 by 3 window sits on the same spot in all three. Below each channel is the matching 3 by 3 slice of the current filter and the sum of its products with the patch. A line at the bottom adds the three channel sums and the bias. Right: the output, two 3 by 3 maps, together 3 by 3 by 2. Filter 1 slides over all nine positions and fills map 1, then filter 2, which has a single 1 in the centre of each slice and a bias of 1, fills map 2."></channels-plot></div>
 <figcaption>A convolution on an input with 3 channels. Each filter has one slice per input channel, and the slices' sums are added into one output value. Two filters give two output maps.</figcaption>
 </figure>
 
-Filter 2 has a 1 in the centre of each slice and a bias of 1, so it simply adds up the three channels at the centre pixel, plus 1. The rule for the dimensions is short:
+Filter 2 has a 1 in the centre of each slice and a bias of 1, so it adds up the three channels at the centre pixel, plus 1. The rule for the dimensions is short:
 
 - A filter always spans **all** input channels, so its size is $k \times k \times c_{\text{in}}$.
 - Each filter gives **one** output map, so the number of filters is the number of output channels, $c_{\text{out}}$.
@@ -107,9 +107,9 @@ The experiment checks the promise from the start of this note, that a CNN finds 
 
 The comparison is a multilayer perceptron with one hidden layer of 64 neurons, 16,578 parameters, and the CNN above, with 1,282. Both learn all 600 training images perfectly. On the test images, the MLP gets 48.5 to 50.5 % right over three training runs, no better than a coin. The CNN gets 100 % in every run.
 
-The MLP fails because the weights for the pixels in the right half were never trained on any shape, so a shape there is new to it. The CNN slides the same filters over the right half as over the left, so its feature maps show the same X-strokes or +-strokes, just in another place. Global max pooling then reports how strongly each stroke pattern appeared, without caring where, so the last layer sees the same 16 numbers as for a shape on the left. With flattening instead, the last layer would have separate weights for each position, and the CNN would lose much of this advantage.
+The MLP fails because the weights for the pixels in the right half were never trained on any shape, so a shape there is new to it. The CNN slides the same filters over the right half as over the left, so its feature maps show the same X-strokes or +-strokes, in another place. Global max pooling then reports how strongly each stroke pattern appeared, without caring where, so the last layer sees the same 16 numbers as for a shape on the left. With flattening instead, the last layer would have separate weights for each position, and the CNN would lose much of this advantage.
 
-Simply put, the MLP had to learn the X once for every position, and only saw half of them. The CNN learns it once.
+The MLP had to learn the X once for every position, and only saw half of them. The CNN learns it once.
 
 ## Summary
 

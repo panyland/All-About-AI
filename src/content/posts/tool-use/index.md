@@ -10,7 +10,7 @@ draft: false
 
 Tool use is a language model getting things done that it can't do by writing text, with the help of programs that the application runs for it. Such a program is called a tool. It can be a calculator, a search, or anything else that takes some input and gives a result back.
 
-The last two notes each ended on something the model couldn't do. A [reasoning model](/posts/reasoning-models/#limits) still does every calculation with the network itself, and in [retrieval](/posts/retrieval-augmented-generation/#limits) the application searched once, and the model couldn't ask for a search of its own. Tools fix both.
+A [reasoning model](/posts/reasoning-models/#limits) still does every calculation with the network itself, and in [retrieval](/posts/retrieval-augmented-generation/#limits) the application searches once, and the model can't ask for a search of its own. Tools fix both.
 
 ## A call is just text
 
@@ -59,7 +59,7 @@ What does come from training is the habit. The model has to write a well-formed 
 
 ## The model decides
 
-In the calculator example the model could hardly do otherwise. The second tool shows more. It is the search from the [previous note](/posts/retrieval-augmented-generation/#the-whole-loop), which takes a text, finds the nearest chunks of the notes and returns them. There, the application ran it before every answer. Here it is a tool, and it runs only when the model calls it.
+In the calculator example the model could hardly do otherwise. The second tool shows more. It is the search of [retrieval-augmented generation](/posts/retrieval-augmented-generation/#the-whole-loop), which takes a text, finds the nearest chunks in a set of notes about three pets and returns them. There, the application ran it before every answer. Here it is a tool, and it runs only when the model calls it.
 
 ```
 <user> what does mila eat ?

@@ -10,7 +10,7 @@ draft: false
 
 The derivative of a function tells how fast the function changes at one point. On the graph of $y = f(x)$, it is the slope of the curve at that point, meaning how many steps up the curve goes for each step to the right. A positive derivative means the curve is rising, a negative one means it is falling, and a large number means it changes quickly.
 
-For a straight line this is easy, because the slope is the same everywhere. The line $y = 3x + 1$ goes up 3 for every step to the right, at every point. A curve is harder. The graph of $f(x) = x^2$ is almost flat near 0 and gets steeper and steeper further out, so its slope is different at every point. The derivative is a way to pin down that slope at a single point.
+For a straight line this is easy, because the slope is the same everywhere. The line $y = 3x + 1$ goes up 3 for every step to the right, at every point. A curve is harder. The graph of $f(x) = x^2$ is almost flat near 0 and gets steeper and steeper further out, so its slope is different at every point. The derivative pins down that slope at a single point.
 
 ## From two points to one
 
@@ -56,7 +56,7 @@ $$
 \frac{d}{dx} x^n = n x^{n-1}
 $$
 
-So the derivative of $x^2$ is $2x$, as above, the derivative of $x^3$ is $3x^2$, and the derivative of $x$ is 1, the slope of the line $y = x$. A constant doesn't change at all, so its derivative is 0. The exponential $e^x$ from the [previous note](/posts/functions/) has a special derivative. Its derivative is $e^x$ itself, so at every point the slope of its graph equals its height.
+So the derivative of $x^2$ is $2x$, as above, the derivative of $x^3$ is $3x^2$, and the derivative of $x$ is 1, the slope of the line $y = x$. A constant doesn't change at all, so its derivative is 0. The [exponential](/posts/functions/) $e^x$ is its own derivative, so at every point the slope of its graph equals its height.
 
 Two more rules make it possible to combine these. The derivative of a sum is the sum of the derivatives, and multiplying a function by a number multiplies its derivative by the same number:
 
@@ -105,4 +105,8 @@ $$
 
 For $f(x) = x^2$ at $x = 1$, this says $f(1 + h) \approx 1 + 2h$. With $h = 0.1$, the estimate is 1.2 and the true value is 1.21. With $h = 0.01$, the estimate is 1.02 and the true value is 1.0201. The error is $h^2$, so it shrinks much faster than the step itself, which is why the line fits better and better the closer you look.
 
-Simply put, the derivative is the best straight-line description of a function near a point. A complicated curve is hard to work with, but a straight line is easy, and near any point the derivative says which line to use.
+The derivative is the best straight-line description of a function near a point. A complicated curve is hard to work with, but a straight line is easy, and near any point the derivative says which line to use.
+
+## Summary
+
+The derivative of a function at a point is the slope of its graph there. It is the value that the slope between two points of the curve settles on as the second point slides towards the first. The derivative of $x^n$ is $n x^{n-1}$, the derivative of $e^x$ is $e^x$, and a sum of functions is differentiated piece by piece. The function rises where its derivative is positive and falls where it is negative, and a smooth minimum or maximum can only be at a point where the derivative is zero. The second derivative shows which way the curve bends. Near a point, the function is close to a straight line, $f(x + h) \approx f(x) + f'(x) \, h$.

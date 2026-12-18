@@ -14,9 +14,9 @@ The notes so far have worked with distributions that were known: the heights of 
 
 The population is the whole group you want to know something about, and a sample is the part of it you actually observe. If you want to know the average height of adult women in a country, the population is millions of women. Measuring all of them is out of the question, so you measure, say, 500 women picked at random and use them to say something about all the others.
 
-The same idea works for any data. The population can be every image phones take, every request a website receives or every patient with a certain disease. A dataset of 1,000 images is a sample of all the images that could have been collected, and a log of last week's requests is a sample of the requests the website will keep getting. The population is often not even a fixed group that exists somewhere, just the process that keeps producing new values.
+The same idea works for any data. The population can be every image phones take, every request a website receives or every patient with a certain disease. A dataset of 1,000 images is a sample of all the images that could have been collected, and a log of last week's requests is a sample of the requests the website will keep getting. Often the population isn't a fixed group that exists somewhere but the process that keeps producing new values.
 
-In terms of the earlier notes, the population is a distribution, and each value in the sample is a random variable drawn from it. The population mean $\mu$ and variance $\sigma^2$ are the expected value and variance of that distribution, as [defined earlier](/posts/expectation-and-variance/). They are fixed numbers, but unknown.
+The population is a distribution, and each value in the sample is a random variable drawn from it. The population mean $\mu$ and variance $\sigma^2$ are the [expected value and variance](/posts/expectation-and-variance/) of that distribution. They are fixed numbers, but unknown.
 
 The simplest and most useful kind of sample is a random sample, where the values $X_1, X_2, \dots, X_n$ are i.i.d. (independent and identically distributed). Identically distributed means each value comes from the same population distribution. [Independent](/posts/probability/) means one value tells nothing about the next. Picking 500 women at random from millions is very close to this. Strictly, a woman can't be picked twice, so the picks aren't perfectly independent, but when the population is much larger than the sample, the difference is too small to matter.
 
@@ -40,7 +40,7 @@ For the five women, the distances from 164.2 are −6.2, 6.8, −1.2, 4.8 and �
 
 The $n - 1$ makes up for using $\bar X$ in place of $\mu$. The sample mean sits right in the middle of the sample it came from, so the values are on average a bit closer to $\bar X$ than to the true $\mu$, and the squared distances come out too small. Dividing by $n - 1$ instead of $n$ corrects this exactly, on average. The proof takes a few lines of algebra and is left out here. With 500 values, dividing by 499 or by 500 makes almost no difference, so the correction only matters for small samples.
 
-A yes/no variable is a special case. Write a cat as 1 and a dog as 0, and the sample mean is just the share of cats in the sample. If 61 out of 100 sampled images are cats, $\bar X = 0.61$, an estimate of the population probability $p = 0.58$.
+A yes/no variable is a special case. Write a cat as 1 and a dog as 0, and the sample mean is the share of cats in the sample. If 61 out of 100 sampled images are cats, $\bar X = 0.61$, an estimate of the population probability $p = 0.58$.
 
 ## The sample mean is a random variable
 
@@ -63,7 +63,7 @@ $$
 \end{aligned}
 $$
 
-The middle term is the covariance from the [previous note](/posts/covariance-and-correlation/). For independent values it is 0, so their variances simply add up. A constant factor comes out squared, $\operatorname{Var}(aX) = a^2 \operatorname{Var}(X)$, because the variance is built from squared distances. Putting the two together:
+The middle term is the [covariance](/posts/covariance-and-correlation/). For independent values it is 0, so their variances add up. A constant factor comes out squared, $\operatorname{Var}(aX) = a^2 \operatorname{Var}(X)$, because the variance is built from squared distances. Putting the two together:
 
 $$
 \operatorname{Var}(\bar X) = \frac{1}{n^2} \sum_{i=1}^{n} \operatorname{Var}(X_i) = \frac{1}{n^2} \cdot n\sigma^2 = \frac{\sigma^2}{n}
@@ -88,7 +88,7 @@ The animation shows this happening. The population at the top has a lopsided sha
 
 ## The law of large numbers
 
-The law of large numbers says that as the sample grows, the sample mean gets as close to the population mean as you like. Simply put, average enough values and you get the expected value. More precisely, for any small distance $\varepsilon$ (epsilon),
+The law of large numbers says that if you average enough values, the sample mean gets as close to the population mean as you like. More precisely, for any small distance $\varepsilon$ (epsilon),
 
 $$
 P\big(|\bar X - \mu| > \varepsilon\big) \to 0 \quad \text{as } n \to \infty
@@ -100,9 +100,9 @@ The figure follows the share of cats as images are drawn one at a time from a po
 
 ![Five lines showing the running share of cats over 10,000 draws, on a logarithmic x axis. Early on they jump between 0 and 1, and by a few thousand draws all of them have settled close to a dashed line at 0.58. A grey band, wide at the start, narrows around 0.58](./figures/running-mean.svg "Five runs of drawing images one at a time. Each line wanders at first and then settles on 0.58. The grey band is two standard errors on each side.")
 
-This is why the frequency reading from the probability note works. A probability of 0.58 means that about 58 picks in 100 give a cat, and the law of large numbers is the guarantee that the share really does settle there in the long run. The same goes for the die from the expectation and variance note, whose rolls average out to 3.5.
+This is why reading a [probability](/posts/probability/) as a frequency works. A probability of 0.58 means that about 58 picks in 100 give a cat, and the law of large numbers is the guarantee that the share really does settle there in the long run. The same goes for a fair die, whose [expected value](/posts/expectation-and-variance/) is 3.5: the average of many rolls settles there.
 
-A common misreading is that the law balances things out. After ten dogs in a row, a cat is not "due", because each draw is independent of the earlier ones. The early excess of dogs is never corrected. It just gets diluted by the thousands of draws that come after it, until it no longer moves the average.
+A common misreading is that the law balances things out. After ten dogs in a row, a cat is not "due", because each draw is independent of the earlier ones. The early excess of dogs is never corrected. It gets diluted by the thousands of draws that come after it, until it no longer moves the average.
 
 ## Why it matters for AI and data
 
@@ -116,14 +116,14 @@ $$
 
 An integral can be turned into an expected value this way. If $X$ is uniform between 0 and 1, its density is 1 on that interval, so the integral formula for the expected value gives $E[f(X)] = \int_0^1 f(x) \, dx$, an ordinary [integral](/posts/integrals/). The integral of $e^{-x^2}$ from 0 to 1 has no simple formula, but it can be estimated by averaging $e^{-x^2}$ over random points. Averaging over 10,000 random points gives 0.7470, and the true value is 0.7468. The standard deviation of $e^{-X^2}$ is about 0.2, so with 10,000 points the standard error is $0.2 / \sqrt{10{,}000} = 0.002$, and this run happened to land even closer.
 
-Monte Carlo really pays off with many variables. As [seen earlier](/posts/integrals/#any-number-of-variables), a grid with 10 points per variable needs 100 points in 2 dimensions but $10^{10}$ in 10, and averaging over random points was mentioned as the way out. This is that method, and the law of large numbers is why it works. The error of a Monte Carlo estimate shrinks as $1 / \sqrt{n}$ whatever the number of variables, so random samples can handle integrals that a grid never could.
+Monte Carlo pays off most with many variables. A [grid](/posts/integrals/#any-number-of-variables) with 10 points per variable needs 100 points in 2 dimensions but $10^{10}$ in 10, and averaging over random points is the way out. The law of large numbers is why it works. The error of a Monte Carlo estimate shrinks as $1 / \sqrt{n}$ whatever the number of variables, so random samples can handle integrals that a grid never could.
 
 ## When it fails
 
-The law of large numbers only promises that $\bar X$ converges to the mean of the distribution the sample was really drawn from. If the sample isn't drawn from the population you care about, more data doesn't help. Take only phone images from the image dataset, and the share of cats settles on 0.7, not 0.58. Measure heights only at a basketball club, and the average settles on the height of basketball players. A biased sample converges, precisely, to the wrong number.
+The law of large numbers only promises that $\bar X$ converges to the mean of the distribution the sample was really drawn from. If the sample isn't drawn from the population you care about, more data doesn't help. Take only the phone images from a dataset where 58 % of all images are cats but 70 % of the phone images are, and the share of cats settles on 0.7, not 0.58. Measure heights only at a basketball club, and the average settles on the height of basketball players. A biased sample converges, precisely, to the wrong number.
 
 The law also needs the expected value to exist. Some distributions have so much weight far out in the tails that the integral for $E[X]$ doesn't converge. Then there is no $\mu$ to settle on, and the running mean never calms down, because every now and then one huge value drags it far away. Most data doesn't behave like this, but data with rare, extreme values can come close, and then averages settle much more slowly than $\sigma / \sqrt{n}$ suggests.
 
 ## Summary
 
-Simply put, a sample is the part of the population you actually see, and the sample mean and sample variance estimate the population's $\mu$ and $\sigma^2$. The sample mean is itself a random variable, centred on $\mu$, with a standard error of $\sigma / \sqrt{n}$. The law of large numbers says that with enough data the sample mean settles on $\mu$, as long as the sample comes from the right population. That is why averages over data can stand in for expected values.
+A sample is the part of the population you actually see, and the sample mean and sample variance estimate the population's $\mu$ and $\sigma^2$. The sample mean is itself a random variable, centred on $\mu$, with a standard error of $\sigma / \sqrt{n}$. The law of large numbers says that with enough data the sample mean settles on $\mu$, as long as the sample comes from the right population. That is why averages over data can stand in for expected values.

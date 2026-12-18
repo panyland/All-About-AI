@@ -8,7 +8,7 @@ stage: statistics
 draft: false
 ---
 
-An estimate on its own says too little. A cat share of 0.583 from 1,000 images is a good guess for the population, but it is not the population, and another sample would give another number. Confidence intervals and hypothesis tests are the two standard ways to say how far the data can be trusted. A confidence interval gives the range of values that are plausible for the population. A hypothesis test checks whether one specific claim about the population fits the data. Both are built entirely from pieces the earlier notes already have: the standard error, the normal shape from the central limit theorem and the frequency reading of probability.
+An estimate on its own says too little. A cat share of 0.583 from 1,000 images is a good guess for the population, but it is not the population, and another sample would give another number. Confidence intervals and hypothesis tests are the two standard ways to say how far the data can be trusted. A confidence interval gives the range of values that are plausible for the population. A hypothesis test checks whether one specific claim about the population fits the data. Both are built from three pieces: the standard error, the normal shape from the central limit theorem and the frequency reading of probability.
 
 ## Confidence intervals
 
@@ -24,7 +24,7 @@ $$
 \hat p \pm 1.96 \cdot \operatorname{SE} = 0.583 \pm 0.031, \text{ from } 0.552 \text{ to } 0.614
 $$
 
-The [previous note](/posts/maximum-likelihood-estimation/) reached the same numbers from the other side. The likelihood curve after these 1,000 images peaked at 0.583 and had the shape of a normal bell with width 0.016, so the interval is just the likelihood peak plus or minus about two of its widths. The same holds for other parameters too. Take the maximum likelihood estimate, find its standard error, and go 1.96 standard errors to each side.
+[Maximum likelihood](/posts/maximum-likelihood-estimation/) reaches the same numbers from the other side. The likelihood curve after these 1,000 images peaks at 0.583 and has the shape of a normal bell with width 0.016, so the interval is the likelihood peak plus or minus about two of its widths. The same holds for other parameters too. Take the maximum likelihood estimate, find its standard error, and go 1.96 standard errors to each side.
 
 The width shrinks as $1 / \sqrt{n}$, like the standard error. To pin $p$ down to within ±0.01, the interval needs $1.96 \sqrt{p(1 - p)/n} \leq 0.01$, which takes about 9,600 images. When the standard deviation itself has to be estimated from a small sample, the interval should be somewhat wider than this, because the estimate of the spread is uncertain too. With large samples the difference disappears.
 
@@ -59,7 +59,7 @@ For the balanced dataset, step 3 comes from the central limit theorem. If $p = 0
 
 ![A normal curve centred on the claimed share 0.5, for samples of 200 images. A red line marks the observed share 0.585 in the right tail. The areas beyond 0.585 on the right and below 0.415 on the left are shaded, each about 0.008](./figures/null-distribution.svg "If the dataset really is balanced, a share as far from 0.5 as 0.585 has a probability of only about 0.016. The shaded tails are the p-value.")
 
-That is below 0.05, so the claim is rejected. The data is hard to explain if the dataset is really balanced. Simply put, a test works like an argument by contradiction. Assume the claim, work out what the data should then look like, and if the actual data would be very surprising, conclude that the assumption is probably wrong.
+That is below 0.05, so the claim is rejected. The data is hard to explain if the dataset is really balanced. A test works like an argument by contradiction. Assume the claim, work out what the data should then look like, and if the actual data would be very surprising, conclude that the assumption is probably wrong.
 
 ## Where the null distribution comes from
 
@@ -69,7 +69,7 @@ Step 3 is the only step that needs real work, and there are three ways to do it.
 
 **An approximation from theory.** The central limit theorem gave the normal distribution above, and its p-value of 0.016 is close to the exact one. Most named tests work this way. Someone has worked out, once and for all, what distribution their statistic follows when the claim is true, at least approximately for large samples.
 
-**Simulation.** If the claim is concrete enough, a computer can produce data under it again and again, and the null distribution is simply what comes out. Shuffling is the most useful version. Take 100 phone images and 100 AI images, and say 72 of the phone images are cats against 56 of the AI images, a difference of 0.16 in cat share. The claim is that the source makes no difference to the label. If that's true, the "phone" and "AI" tags are just names, and shuffling them among the 200 images shouldn't change anything. So shuffle the tags, compute the difference again, and repeat 20,000 times.
+**Simulation.** If the claim is concrete enough, a computer can produce data under it again and again, and the null distribution is what comes out. Shuffling is the most useful version. Take 100 phone images and 100 AI images, and say 72 of the phone images are cats against 56 of the AI images, a difference of 0.16 in cat share. The claim is that the source makes no difference to the label. If that's true, the "phone" and "AI" tags are only names, and shuffling them among the 200 images shouldn't change anything. So shuffle the tags, compute the difference again, and repeat 20,000 times.
 
 ![A histogram of 20,000 differences in cat share after shuffling the source tags, centred on 0 and spreading from about −0.2 to 0.2. Dashed lines mark the observed difference at 0.16 and −0.16, and the few bars beyond them are red](./figures/shuffle-test.svg "Shuffling the sources shows which differences chance alone produces. Only about 3 % of the shuffles give a difference as large as the observed 0.16.")
 
@@ -79,9 +79,9 @@ Only about 3 % of the shuffles give a difference of 0.16 or more in either direc
 
 Statistics books list dozens of named tests. They can look like separate tools, but every one of them is the same five steps, with a different claim, a different statistic and a known null distribution. A few common ones:
 
-**The t-test** compares a mean with a claimed value, or the means of two groups. Its statistic is the same as above, the difference measured in standard errors. The only change is that the standard deviation is estimated from the sample, as $s$ from the law of large numbers note. This adds a little extra uncertainty, so the null distribution, called the t-distribution, has slightly heavier tails than the normal. For large samples the two are the same.
+**The t-test** compares a mean with a claimed value, or the means of two groups. Its statistic is the same as above, the difference measured in standard errors. The only change is that the standard deviation is estimated from the sample, as the [sample standard deviation](/posts/sampling-and-the-law-of-large-numbers/#sample-mean-and-sample-variance) $s$. This adds a little extra uncertainty, so the null distribution, called the t-distribution, has slightly heavier tails than the normal. For large samples the two are the same.
 
-**The chi-square test** checks whether two categorical variables are independent. The [full table of 1,000 images](/posts/covariance-and-correlation/) from earlier had 280 phone cats, 120 phone dogs, 300 AI cats and 300 AI dogs. If label and source were independent, each cell would hold its two marginal shares times 1,000, so 232 phone cats ($0.4 \times 0.58 \times 1000$), 168 phone dogs, 348 AI cats and 252 AI dogs. The statistic adds up how far each count is from this, as $(\text{observed} - \text{expected})^2 / \text{expected}$ summed over the four cells, which comes to 39.4. Its null distribution is called the chi-square distribution, and under it, 39.4 has a p-value of about 0.0000000003. Label and source are clearly dependent.
+**The chi-square test** checks whether two categorical variables are independent. The [table of 1,000 images](/posts/covariance-and-correlation/), each labelled cat or dog and each taken with a phone or generated by AI, has 280 phone cats, 120 phone dogs, 300 AI cats and 300 AI dogs. If label and source were independent, each cell would hold its two marginal shares times 1,000, so 232 phone cats ($0.4 \times 0.58 \times 1000$), 168 phone dogs, 348 AI cats and 252 AI dogs. The statistic adds up how far each count is from this, as $(\text{observed} - \text{expected})^2 / \text{expected}$ summed over the four cells, which comes to 39.4. Its null distribution is called the chi-square distribution, and under it, 39.4 has a p-value of about 0.0000000003. Label and source are clearly dependent.
 
 **ANOVA** (analysis of variance) checks whether several groups have the same mean, for example the average response time of a website in three regions. Its statistic compares how far the group means are from each other with how much the values vary within each group. If the groups really have the same mean, the group means should differ only as much as the spread within the groups allows. The null distribution is called the F-distribution.
 
@@ -111,9 +111,9 @@ The price is the other error, missing a real difference, a false negative. How o
 
 ## Misreadings and limits
 
-**A p-value is not the probability that the claim is true.** The p-value is $P(\text{data at least this extreme} \mid \text{claim})$, and the probability of the claim given the data is the other way round. [Bayes' theorem](/posts/bayes-theorem/) showed how different the two can be: an image without metadata had a 0.9 probability under "AI-generated", but was AI-generated with probability only 0.32. Turning a conditional probability around needs a prior, and a test doesn't use one. A p-value of 0.016 means the data would be surprising if the claim were true, not that the claim has a 1.6 % chance of being true.
+**A p-value is not the probability that the claim is true.** The p-value is $P(\text{data at least this extreme} \mid \text{claim})$, and the probability of the claim given the data is the other way round. [Bayes' theorem](/posts/bayes-theorem/) shows how different the two can be: in its made-up example, 90 % of AI-generated images had no metadata, but an image without metadata was AI-generated with probability only 0.32. Turning a conditional probability around needs a prior, and a test doesn't use one. A p-value of 0.016 means the data would be surprising if the claim were true, not that the claim has a 1.6 % chance of being true.
 
-**Not rejecting is not proving.** The regression slope with a p-value of 0.08 was not rejected, but that doesn't show the slope is 0. Four points simply couldn't tell. The interval makes this visible, because it is very wide.
+**Not rejecting is not proving.** The regression slope with a p-value of 0.08 was not rejected, but that doesn't show the slope is 0. Four points couldn't tell. The interval makes this visible, because it is very wide.
 
 **Significant doesn't mean important.** The standard error shrinks with $n$, so with enough data, any difference becomes significant. With a million images, a cat share of 0.501 against a claimed 0.5 gives a p-value below 0.05, although a difference of 0.001 hardly matters. The interval again shows the size of the difference, which the p-value hides.
 
@@ -121,4 +121,4 @@ The price is the other error, missing a real difference, a false negative. How o
 
 ## Summary
 
-Simply put, a confidence interval is the estimate plus or minus about two standard errors, built by a method that catches the true value in 95 % of samples. A hypothesis test assumes a claim, works out which values of a statistic chance alone would produce under it, and rejects the claim if the observed value would be too surprising. The t-test, the chi-square test, ANOVA and tests on regression coefficients all follow these same steps. They differ only in the claim, the statistic and where the null distribution comes from.
+A confidence interval is the estimate plus or minus about two standard errors, built by a method that catches the true value in 95 % of samples. A hypothesis test assumes a claim, works out which values of a statistic chance alone would produce under it, and rejects the claim if the observed value would be too surprising. The t-test, the chi-square test, ANOVA and tests on regression coefficients all follow these same steps. They differ only in the claim, the statistic and where the null distribution comes from.

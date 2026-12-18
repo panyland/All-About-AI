@@ -8,7 +8,7 @@ stage: classical-ml
 draft: false
 ---
 
-The bias-variance tradeoff splits the test error of a model into three parts. Bias is how far the model's average prediction is from the truth. Variance is how much the prediction changes when the model is trained on a different training set. Noise is the randomness in the data itself, which no model can remove. The [previous note](/posts/overfitting-and-generalization/) showed that the test error forms a U against model complexity. This note explains where the U comes from.
+The bias-variance tradeoff splits the test error of a model into three parts. Bias is how far the model's average prediction is from the truth. Variance is how much the prediction changes when the model is trained on a different training set. Noise is the randomness in the data itself, which no model can remove. The test error [forms a U](/posts/overfitting-and-generalization/) against model complexity, and this note explains where the U comes from.
 
 The word bias here has nothing to do with the bias term $b$ of a [linear model](/posts/linear-models/). It means a systematic error, the same kind of error a [biased sample](/posts/sampling-and-the-law-of-large-numbers/) makes.
 
@@ -20,11 +20,11 @@ Picture each prediction as a dart. The bullseye is the true value, and each dart
 
 ![Four dartboards in a 2 by 2 grid, each with 25 red dots and a blue cross at their average. Top left, low bias and low variance: a tight cluster on the bullseye. Top right, low bias and high variance: dots scattered widely, but centred on the bullseye. Bottom left, high bias and low variance: a tight cluster up and to the right of the bullseye. Bottom right, high bias and high variance: dots scattered widely around a point off the bullseye](./figures/dartboard.svg "Each dot is one model's prediction, trained on a different training set, and the cross is their average. Bias is how far the cross is from the bullseye, variance is how widely the dots spread.")
 
-Bias is the distance from the average of the darts, the blue cross, to the bullseye. Variance is how widely the darts spread around their own average. The two are separate. A model can hit the same wrong spot every time (bottom left), or scatter all over a board whose centre is right (top right). Only the top left board is good, and in practice you see just one dart, since you train one model on one training set.
+Bias is the distance from the average of the darts, the blue cross, to the bullseye. Variance is how widely the darts spread around their own average. The two are separate. A model can hit the same wrong spot every time (bottom left), or scatter all over a board whose centre is right (top right). Only the top left board is good, and in practice you see only one dart, since you train one model on one training set.
 
 ## Many training sets, many fits
 
-Take the same setup as in the previous note, the curve $y = \sin(3t) + 0.5t$, 20 training points and noise with standard deviation 0.3. But this time draw 500 different training sets of 20 points, and fit a polynomial of each degree to every one of them. For each degree, that gives 500 curves instead of one.
+Take the setup that showed [overfitting](/posts/overfitting-and-generalization/), the curve $y = \sin(3t) + 0.5t$, 20 training points and noise with standard deviation 0.3. But this time draw 500 different training sets of 20 points, and fit a polynomial of each degree to every one of them. For each degree, that gives 500 curves instead of one.
 
 <figure>
 <div class="linear-maps single"><bias-variance-plot label="10 faint red polynomial fits, each to a different training set of 20 points, their average in blue and the true S-shaped curve dashed, as the degree steps from 1 to 15. At degree 1 the red lines are almost the same straight line, and their average misses the S. Around degree 3 to 10 the red lines hug the true curve and the blue average lies on it. At high degrees the red lines swing wildly, especially near the ends, while the blue average still follows the true curve."></bias-variance-plot></div>
@@ -56,17 +56,17 @@ Averaging over all inputs $t$ gives the test error. For the polynomials, with $\
 | 12 | 0.000 | 0.100 | 0.090 | 0.190 |
 | 15 | 0.006 | 1.890 | 0.090 | 1.987 |
 
-The test errors differ a little from the previous note's, because that note had one particular training set, one dart, while these are averages over 500.
+The test errors differ a little from those of the single fits to this setup, which came from one particular training set, one dart, while these are averages over 500.
 
 ## Why it is a tradeoff
 
 A more flexible model can follow more shapes, so its average fit gets closer to the truth and the bias goes down. But the same freedom lets it follow the noise of each training set, so the fits differ more from set to set and the variance goes up. From degree 1 to 3 the bias falls far more than the variance grows, so the test error drops. From degree 3 on there is almost no bias left to remove, and every extra degree only adds variance. The sum of a falling curve and a rising curve is the U.
 
-This ties back to the [previous note](/posts/overfitting-and-generalization/) directly. Underfitting is high bias, a model that is wrong in the same way whatever the training set. Overfitting is high variance, a model whose fit depends on the noise of the particular sample. The bottom of the U is where the two are balanced, not where either one is zero.
+This gives [underfitting and overfitting](/posts/overfitting-and-generalization/) an exact meaning. Underfitting is high bias, a model that is wrong in the same way whatever the training set. Overfitting is high variance, a model whose fit depends on the noise of the particular sample. The bottom of the U is where the two are balanced, not where either one is zero.
 
 It also explains why the training error can't see overfitting. Each model is fitted to its own training set, noise included, so its errors on that set look small. The variance only shows up on new data, where the noise is different.
 
-And it explains the learning curve. With more training points, the noise in different points cancels out more, so each fit lands closer to the average fit and the variance shrinks. The bias doesn't change, since a straight line misses the S-shape however much data it gets. That is why the degree-15 polynomial was fine with 400 points, while a straight line would stay at its squared bias of 0.173 forever.
+And it explains the learning curve, the plot of the errors against the number of training points. With more training points, the noise in different points cancels out more, so each fit lands closer to the average fit and the variance shrinks. The bias doesn't change, since a straight line misses the S-shape however much data it gets. That is why the degree-15 polynomial was fine with 400 points, while a straight line would stay at its squared bias of 0.173 forever.
 
 ## What moves each part
 
@@ -80,4 +80,4 @@ The clean U is also not the whole story. Very large neural networks, with far mo
 
 ## Summary
 
-Simply put, a model can miss in two ways. It can be wrong on average, which is bias, or it can depend too much on the particular training set, which is variance. The expected test error is the squared bias plus the variance plus the noise. More flexibility lowers bias and raises variance, and the test error is lowest where the two balance, at the bottom of the U. Underfitting is high bias and overfitting is high variance. More data lowers variance but not bias, and nothing lowers the noise.
+A model can miss in two ways. It can be wrong on average, which is bias, or it can depend too much on the particular training set, which is variance. The expected test error is the squared bias plus the variance plus the noise. More flexibility lowers bias and raises variance, and the test error is lowest where the two balance, at the bottom of the U. Underfitting is high bias and overfitting is high variance. More data lowers variance but not bias, and nothing lowers the noise.

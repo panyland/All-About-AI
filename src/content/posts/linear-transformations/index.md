@@ -8,9 +8,9 @@ stage: foundations
 draft: false
 ---
 
-A transformation is a rule $T$ that takes a vector and returns another vector. Several of them were [already shown](/posts/matrices/). Multiplying by a $2 \times 2$ matrix stretched, rotated, flipped or sheared the plane, and every arrow moved to a new place.
+A transformation is a rule $T$ that takes a vector and returns another vector. Multiplying by a [matrix](/posts/matrices/) is one. A $2 \times 2$ matrix stretches, rotates, flips or shears the plane, and every arrow moves to a new place.
 
-All of those moves have something in common. The origin stays where it is, and the grid lines stay straight, parallel and evenly spaced, even when the squares become slanted boxes. Transformations like this are called linear. But not every transformation is linear as you can see from the figure below.
+All of those moves have something in common. The origin stays where it is, and the grid lines stay straight, parallel and evenly spaced, even when the squares become slanted boxes. Transformations like this are called linear. Not every transformation is linear, as the figure below shows.
 
 <figure>
 <div class="linear-maps">
@@ -21,7 +21,7 @@ All of those moves have something in common. The origin stays where it is, and t
 <figcaption>A linear transformation keeps the origin fixed and the grid lines straight, parallel and evenly spaced. A shift moves the origin, and a bend curves the lines.</figcaption>
 </figure>
 
-So, what does linear mean in mathematical terms? A transformation is linear when it keeps the two basic [vector operations](/posts/vectors/) intact, adding and scaling. For any vectors $\mathbf{u}$, $\mathbf{v}$ and any number $c$:
+In mathematical terms, a transformation is linear when it keeps the two basic [vector operations](/posts/vectors/), adding and scaling, intact. For any vectors $\mathbf{u}$, $\mathbf{v}$ and any number $c$:
 
 $$
 \begin{aligned}
@@ -30,7 +30,7 @@ T(c \, \mathbf{v}) &= c \, T(\mathbf{v})
 \end{aligned}
 $$
 
-Simply put, it doesn't matter whether you add (or scale) the vectors first and then transform, or transform first and then add (or scale). The result is the same.
+It doesn't matter whether you add (or scale) the vectors first and then transform, or transform first and then add (or scale). The result is the same.
 
 The two other transformations in the figure break these rules. The shift adds the same vector to every vector, $T(\mathbf{x}) = \mathbf{x} + (1, 0.5)$. With $c = 0$, the second rule gives $T(\mathbf{0}) = 0 \cdot T(\mathbf{0}) = \mathbf{0}$, so a linear transformation can't move the origin, but the shift moves it to $(1, 0.5)$. The bend is the rule $T(x, y) = (x, \, y + x^2/4)$, and it breaks the second rule. Doubling $(1, 0)$ first and then bending gives $T(2, 0) = (2, 1)$, but bending first and then doubling gives $2 \cdot T(1, 0) = (2, 0.5)$.
 
@@ -42,11 +42,11 @@ $$
 T(\mathbf{x}) = x_1 \, T(1, 0) + x_2 \, T(0, 1)
 $$
 
-This is exactly the [column view](/posts/matrices/) of a matrix, with $T(1, 0)$ and $T(0, 1)$ as the columns of a matrix multiplied by $\mathbf{x}$. So a linear transformation is completely fixed by where it sends the axis directions, and the matrix is just those landing points written as columns. The same holds in any dimension, with one column per axis.
+This is exactly the [column view](/posts/matrices/) of a matrix, with $T(1, 0)$ and $T(0, 1)$ as the columns of a matrix multiplied by $\mathbf{x}$. So a linear transformation is completely fixed by where it sends the axis directions, and the matrix is those landing points written as columns. The same holds in any dimension, with one column per axis.
 
 ## The main kinds
 
-A stretch, a 90° rotation, a flip and a shear were [shown earlier](/posts/matrices/). Each of them is one member of a larger family, and each matrix can be built the same way. Decide where $(1, 0)$ and $(0, 1)$ should land, and write those as columns.
+A stretch, a 90° rotation, a flip and a shear can each be [written as a matrix](/posts/matrices/). Each of them is one member of a larger family, and each matrix can be built the same way. Decide where $(1, 0)$ and $(0, 1)$ should land, and write those as columns.
 
 **Scaling.** A matrix with numbers only on the diagonal (from the top left to the bottom right) is called a diagonal matrix. It scales each axis separately:
 
@@ -62,7 +62,7 @@ $$
 R_\theta = \begin{pmatrix} \cos \theta & -\sin \theta \\ \sin \theta & \cos \theta \end{pmatrix}
 $$
 
-With $\theta = 90°$, $\cos \theta = 0$ and $\sin \theta = 1$, which gives the [rotation matrix](/posts/matrices/) seen before. A rotation keeps every length and every angle, so the dot product of two vectors is the same before and after.
+With $\theta = 90°$, $\cos \theta = 0$ and $\sin \theta = 1$, which gives the matrix of the [90° rotation](/posts/matrices/). A rotation keeps every length and every angle, so the dot product of two vectors is the same before and after.
 
 **Reflection.** A reflection flips the plane across a line through the origin. Across the $x$ axis, $(0, 1)$ goes to $(0, -1)$. Across the diagonal line $y = x$, the two axis directions swap places, so the matrix swaps the components of every vector:
 
@@ -78,7 +78,7 @@ $$
 P = \frac{1}{5} \begin{pmatrix} 4 & 2 \\ 2 & 1 \end{pmatrix}
 $$
 
-With the [earlier example](/posts/the-dot-product/), $P(1, 3) = \tfrac{1}{5}(4 + 6, \, 2 + 3) = (2, 1)$, the same shadow as before.
+The [shadow of $(1, 3)$ on the line of $(4, 2)$](/posts/the-dot-product/), which is this same line, ends at $(2, 1)$, and the matrix gives the same point, $P(1, 3) = \tfrac{1}{5}(4 + 6, \, 2 + 3) = (2, 1)$.
 
 <figure>
 <div class="linear-maps">
@@ -92,7 +92,7 @@ A projection is different from the others in one important way. It flattens the 
 
 ## Matrix times matrix
 
-So, what happens when two transformations are applied one after the other? First transform $\mathbf{x}$ with $B$, then transform the result with $A$, so $\mathbf{x} \to B\mathbf{x} \to A(B\mathbf{x})$. Both steps keep adding and scaling intact, so the combination does too, and that makes it a linear transformation with a matrix of its own. This matrix is the product $AB$.
+Two transformations can be applied one after the other. First transform $\mathbf{x}$ with $B$, then transform the result with $A$, so $\mathbf{x} \to B\mathbf{x} \to A(B\mathbf{x})$. Both steps keep adding and scaling intact, so the combination does too, and that makes it a linear transformation with a matrix of its own. This matrix is the product $AB$.
 
 Its columns follow from the same idea as before, by finding where the axis directions land. $(1, 0)$ first goes to the first column of $B$, and then $A$ moves that. So the first column of $AB$ is $A$ times the first column of $B$, and the same for every other column. Writing out the dot products, each entry of $AB$ is a row of $A$ times a column of $B$:
 
@@ -100,7 +100,7 @@ $$
 (AB)_{ij} = \text{row } i \text{ of } A \;\cdot\; \text{column } j \text{ of } B
 $$
 
-For example, take the 90° rotation $B$ and the shear $A$ from [earlier](/posts/matrices/):
+For example, take the [90° rotation and the shear](/posts/matrices/) as $B$ and $A$:
 
 $$
 AB = \begin{pmatrix} 1 & 1 \\ 0 & 1 \end{pmatrix} \begin{pmatrix} 0 & -1 \\ 1 & 0 \end{pmatrix} = \begin{pmatrix} 1 \cdot 0 + 1 \cdot 1 & 1 \cdot (-1) + 1 \cdot 0 \\ 0 \cdot 0 + 1 \cdot 1 & 0 \cdot (-1) + 1 \cdot 0 \end{pmatrix} = \begin{pmatrix} 1 & -1 \\ 1 & 0 \end{pmatrix}
@@ -127,3 +127,7 @@ So in general $AB \neq BA$, unlike with ordinary numbers. The picture shows why,
 On the other hand, $(AB)C = A(BC)$, because both mean "first $C$, then $B$, then $A$", so the grouping doesn't matter. And the identity matrix changes nothing on either side, $AI = IA = A$.
 
 Matrices don't have to be square to be multiplied. If $A$ is $m \times n$ and $B$ is $n \times p$, each row of $A$ and each column of $B$ have $n$ components, so the dot products work, and $AB$ is $m \times p$. In terms of transformations, $B$ takes vectors with $p$ components to $n$ components, and $A$ takes those $n$ components on to $m$. The middle numbers must match, because the output of the first step is the input of the second.
+
+## Summary
+
+A transformation is linear when it keeps adding and scaling intact, which means the origin stays fixed and the grid lines stay straight, parallel and evenly spaced. Multiplying by a matrix is always linear, and every linear transformation is a matrix whose columns are where the axis directions land. Scalings, rotations, reflections and shears can be undone, but a projection flattens the plane onto a line and can't. Applying $B$ and then $A$ is the transformation with the matrix $AB$, where each entry is a row of $A$ times a column of $B$. The order matters, so in general $AB \neq BA$.

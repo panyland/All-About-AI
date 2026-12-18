@@ -8,13 +8,13 @@ stage: deep-learning
 draft: false
 ---
 
-Attention is a way for each position in a sequence to look directly at every other position and take a weighted average of what it finds there. The weights are computed from the data itself, so each word decides for itself which other words matter to it. A transformer is a neural network built from attention layers and small MLPs, stacked many times, and it has become the standard network for text and many other kinds of sequences.
+Attention lets each position in a sequence look directly at every other position and take a weighted average of what it finds there. The weights are computed from the data itself, so each word decides for itself which other words matter to it. A transformer is a neural network built from attention layers and small MLPs, stacked many times, and it has become the standard network for text and many other kinds of sequences.
 
 ## Why not an RNN
 
-The [previous note](/posts/embeddings/) ended with one vector per word. "fish" gets the same vector in "the cat eats fish" and in "the fish sees the cat", because the lookup never sees the other words. To tell the two apart, a word's vector has to take in the rest of the sentence.
+An [embedding](/posts/embeddings/) gives each word one vector, whatever sentence the word stands in. "fish" gets the same vector in "the cat eats fish" and in "the fish sees the cat", because the lookup never sees the other words. To tell the two apart, a word's vector has to take in the rest of the sentence.
 
-An [RNN](/posts/recurrent-neural-networks/) already does this, reading a sequence one item at a time and carrying what it has read in a hidden state, but its "Limits" section named two problems. Step $t$ has to wait for step $t - 1$, so the steps can't run in parallel, and everything about the past has to squeeze into one fixed-size vector, however long the sequence is.
+An [RNN](/posts/recurrent-neural-networks/) already does this. It reads a sequence one item at a time and carries what it has read in a hidden state. But it has [two problems](/posts/recurrent-neural-networks/#limits). Step $t$ has to wait for step $t - 1$, so the steps can't run in parallel, and everything about the past has to squeeze into one fixed-size vector, however long the sequence is.
 
 Attention removes both. Instead of passing information along a chain, every word gets direct access to every other word. A word at position 50 can use the word at position 2 as easily as the one at position 49, and nothing has to survive 48 steps of a hidden state on the way. All positions are computed at the same time, since none of them waits for another.
 
@@ -40,13 +40,13 @@ Each word starts as its embedding vector. Learned embeddings have dozens or hund
 
 ## Queries, keys and values
 
-Attention gives every word three new vectors, each computed from its embedding $\mathbf{x}$ with its own weight matrix:
+Attention computes three vectors for every word, each from the word's embedding $\mathbf{x}$ with its own weight matrix:
 
-- the **query** $\mathbf{q} = W_Q \mathbf{x}$, which describes what the word is looking for,
-- the **key** $\mathbf{k} = W_K \mathbf{x}$, which describes what the word offers to others who look at it,
-- the **value** $\mathbf{v} = W_V \mathbf{x}$, which is the information the word hands over when someone does look at it.
+- the **query** $\mathbf{q} = W_Q \mathbf{x}$ describes what the word is looking for,
+- the **key** $\mathbf{k} = W_K \mathbf{x}$ describes what the word offers to the words looking at it,
+- the **value** $\mathbf{v} = W_V \mathbf{x}$ is the information the word passes on.
 
-Simply put, a word compares its query with every key to decide where to look, and then collects the values of the words it looks at. The three matrices are learned like any other weights, and one such set of three is called an attention head. Here they are chosen by hand, each with 2 rows, so the queries, keys and values have $d = 2$ dimensions:
+A word compares its query with every key to decide where to look, and then collects the values of the words it looks at. The three matrices are learned like any other weights. One set of three is called an attention head. Here they are chosen by hand, each with 2 rows, so the queries, keys and values have $d = 2$ dimensions:
 
 $$
 \begin{aligned}
@@ -56,7 +56,7 @@ W_V &= \begin{bmatrix} 0 & 0 & 1 & 0 & 0 \\ 0 & 0 & 0 & 1 & 0 \end{bmatrix}
 \end{aligned}
 $$
 
-Each matrix is a [linear transformation](/posts/linear-transformations/) that maps the 5-number embedding to a vector of 2 numbers, and each of these three picks out a few entries of the embedding. The query is (2 × noun, 2 × verb), and the key is the same two entries the other way round, (2 × verb, 2 × noun). A noun's query therefore matches a verb's key, and a verb's query matches a noun's key, so in this made-up head, nouns look for their verb and verbs look for their nouns. The 2s only make a match count for more. The value is (animal, food), the part of the meaning that gets passed on to whoever looks.
+Each matrix is a [linear transformation](/posts/linear-transformations/) that maps the 5-number embedding to a vector of 2 numbers, and each of these three picks out a few entries of the embedding. The query is (2 × noun, 2 × verb), and the key is the same two entries the other way round, (2 × verb, 2 × noun). So a noun's query matches a verb's key, and a verb's query matches a noun's key. In this made-up head, nouns look for their verb and verbs look for their nouns. The 2s only make a match count for more. The value is (animal, food), the part of the meaning that gets passed on to whoever looks.
 
 For the sentence "the cat eats fish", multiplying each embedding by the three matrices gives:
 
@@ -100,7 +100,7 @@ $$
 \end{aligned}
 $$
 
-The value of "fish" alone was (1, 1), animal and food equally. After attention, its output is almost all food, because it took most of its information from "eats". Simply put, attention has moved "fish" from (1, 1) almost all the way to (0, 1), the value of the word it looked at. This is the whole mechanism. Scores from dot products, weights from a softmax, and an output that is a weighted average of values.
+The value of "fish" alone was (1, 1), animal and food equally. Attention has moved it almost all the way to (0, 1), the value of "eats", because "fish" gave that word most of its weight. This is the whole mechanism: scores from dot products, weights from a softmax, and an output that is a weighted average of values.
 
 Every word does the same at the same time, and the computation fits in one line. Stack the queries of all $n$ words as the rows of a matrix $Q$, the keys as the rows of $K$ and the values as the rows of $V$. Then $QK^T$ is the $n \times n$ table of all dot products, the softmax is applied to each row, and multiplying by $V$ takes the weighted averages:
 
@@ -134,7 +134,7 @@ In the second sentence, "fish" finds "sees" instead of "eats", and the value of 
 
 This answers the problem from the start of the note, where a word had one vector whatever its context. Attention gives "fish" something that depends on the sentence it stands in. How this output joins the word's own vector is shown with the transformer block below.
 
-The head is far from perfect, though. In "the cat eats fish", "cat" also gives 0.85 of its weight to "eats", so its output is (0.10, 0.90) too, as if the cat were food. The head only knows which verb is nearby, not whether a word comes before or after it, a problem that returns below.
+The head has a flaw. In "the cat eats fish", "cat" also gives 0.85 of its weight to "eats", so its output is (0.10, 0.90) too, as if the cat were food. The head only knows which verb is in the sentence, not whether a word comes before or after it. Positional encoding, below, is what fixes that.
 
 ## Why divide by √d
 
@@ -167,13 +167,13 @@ Attention by itself ignores word order. The score between two words depends only
 
 The fix is to add a position vector to each embedding before the first layer. The word at position $t$ enters as $\mathbf{x}_t + \mathbf{p}_t$, where $\mathbf{p}_t$ has the same size as the embedding and is different for every position. Now "dog" at position 2 and "dog" at position 5 are different vectors, and the queries and keys can tell them apart.
 
-The position vectors are learned, as one more lookup table with one row per position, just like the [embedding matrix](/posts/embeddings/). Adding a position to an embedding might seem to blur its meaning. Real embeddings have hundreds of dimensions, though, and since the two tables are learned together, training can keep meaning and position apart in different directions.
+The position vectors are learned, as one more lookup table with one row per position, like the [embedding matrix](/posts/embeddings/). Adding a position to an embedding might seem to blur its meaning. Real embeddings have hundreds of dimensions, though, and since the two tables are learned together, training can keep meaning and position apart in different directions.
 
 With the position inside the vector, a query or a key can depend on where its word stands. A head can then learn rules like "look at the verb after you" or "look at the noun before you", which is what the hand-made head above was missing, and it could treat "cat" before "eats" differently from "fish" after it. This note doesn't work that out with numbers.
 
 ## The causal mask
 
-The main use of a transformer, in the [next note](/posts/large-language-models/), is to predict the next word from the words before it. A position that has to predict the next word must not see that word, or the task becomes trivial copying. So every word may look only backwards, and the causal mask enforces this. Before the softmax, every score where position $t$ would look at a later position $j > t$ is set to $-\infty$, and since $e^{-\infty} = 0$, those words get weight 0.
+The main use of a transformer is to [predict the next word](/posts/large-language-models/) from the words before it. A position that has to predict the next word must not see that word, or it could copy it. So every word may look only backwards, and the causal mask enforces this. Before the softmax, every score where position $t$ would look at a later position $j > t$ is set to $-\infty$, and since $e^{-\infty} = 0$, those words get weight 0.
 
 The animation runs the same head on "the cat eats fish" with the mask. The table now has zeros above the diagonal.
 
@@ -213,13 +213,11 @@ The 2017 transformer had 6 blocks, and large models today have dozens. Each bloc
 
 ## Parallel, but quadratic
 
-A transformer computes all positions at once. The queries, keys and values of every word come from three matrix multiplications, the scores from one more, and the MLP works on all positions side by side. A whole sentence, or thousands of them, can therefore fill the many parallel units of a graphics card.
+A transformer computes all positions at once. The queries, keys and values of every word come from three matrix multiplications, the scores from one more, and the MLP works on all positions side by side. So a whole sentence, or thousands of them, can be computed at once on the many parallel units of a graphics card.
 
 The price is the table of scores. A sequence of $n$ words has $n^2$ pairs, and every head in every block computes a score for each pair. With 1,000 words, that is a million scores, and doubling the length makes the attention four times as expensive.
 
 An RNN's cost grows only in proportion to the length. The $n^2$ cost is the main limit on how long a sequence a transformer can read at once.
-
-Trained on a huge amount of text to predict the next word, this network becomes a [large language model](/posts/large-language-models/).
 
 ## Summary
 

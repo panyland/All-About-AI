@@ -8,7 +8,7 @@ stage: statistics
 draft: false
 ---
 
-A distribution lists every value a random variable can take and how likely each one is. That is often more detail than you need. Two numbers sum up most of it: the expected value, which says where the distribution is centred, and the variance, which says how spread out it is around that centre. The [previous note](/posts/random-variables-and-distributions/) wrote the normal density with two parameters, $\mu$ and $\sigma$. They turn out to be exactly these two numbers.
+A distribution lists every value a random variable can take and how likely each one is. That is often more detail than you need. Two numbers sum up most of it: the expected value, which says where the distribution is centred, and the variance, which says how spread out it is around that centre. The [normal density](/posts/random-variables-and-distributions/) has two parameters, $\mu$ and $\sigma$. They turn out to be the expected value and the square root of the variance.
 
 ## Expected value
 
@@ -24,9 +24,9 @@ $$
 E[X] = 1 \cdot \tfrac{1}{6} + 2 \cdot \tfrac{1}{6} + 3 \cdot \tfrac{1}{6} + 4 \cdot \tfrac{1}{6} + 5 \cdot \tfrac{1}{6} + 6 \cdot \tfrac{1}{6} = 3.5
 $$
 
-A die can never show 3.5, so the expected value isn't a value you expect to see on one roll. It is the long-run average: roll the die many times, and the average of all the rolls settles close to 3.5. Simply put, if the bars of the distribution were weights on a seesaw, the expected value is the point where the seesaw balances.
+A die can never show 3.5, so the expected value isn't a value you expect to see on one roll. It is the long-run average: roll the die many times, and the average of all the rolls settles close to 3.5. If the bars of the distribution were weights on a seesaw, the expected value is the point where the seesaw balances.
 
-For the number of heads in three coin tosses, the probabilities from the previous note were $\tfrac{1}{8}$, $\tfrac{3}{8}$, $\tfrac{3}{8}$ and $\tfrac{1}{8}$, so
+For the number of heads in three coin tosses, the probabilities of 0, 1, 2 and 3 heads are $\tfrac{1}{8}$, $\tfrac{3}{8}$, $\tfrac{3}{8}$ and $\tfrac{1}{8}$, so
 
 $$
 E[X] = 0 \cdot \tfrac{1}{8} + 1 \cdot \tfrac{3}{8} + 2 \cdot \tfrac{3}{8} + 3 \cdot \tfrac{1}{8} = \tfrac{12}{8} = 1.5
@@ -38,7 +38,7 @@ $$
 E[X] = \int x \, f(x) \, dx
 $$
 
-For the normal distribution, this integral comes out as exactly $\mu$. The bell is symmetric around $\mu$, so that is where it balances. For the heights of adult women, the expected value is 165 cm.
+For the normal distribution, this integral comes out as exactly $\mu$. The bell is symmetric around $\mu$, so that is where it balances. For the heights of adult women, which are normal with $\mu = 165$ cm, the expected value is 165 cm.
 
 ## Variance
 
@@ -46,7 +46,7 @@ Two distributions can have the same expected value and still look very different
 
 1. Take the distance of each value from the mean, $x - \mu$. Values below the mean give a negative distance, values above it a positive one.
 2. Square each distance. This gets rid of the negative signs, so a value 2 below the mean counts the same as a value 2 above it, and large distances count much more than small ones.
-3. Take the expected value of the squared distances, weighting each one by its probability, just like the expected value above.
+3. Take the expected value of the squared distances, weighting each one by its probability, like the expected value above.
 
 Written as one formula, the variance is the expected squared distance from the mean:
 
@@ -79,11 +79,11 @@ $$
 
 For the die, $\sigma = \sqrt{2.92} \approx 1.71$. Roughly, a typical roll lands about 1.7 away from 3.5.
 
-For the normal distribution, the variance comes out as $\sigma^2$, so its parameter $\sigma$ is exactly the standard deviation. That is why the heights from the previous note were described with $\mu = 165$ cm and $\sigma = 7$ cm, and why the range from 158 to 172 cm, one standard deviation on each side of the mean, held about 68 % of the women.
+For the normal distribution, the variance comes out as $\sigma^2$, so its parameter $\sigma$ is exactly the standard deviation. That is why the heights are described with $\mu = 165$ cm and $\sigma = 7$ cm, and why the range from 158 to 172 cm, one standard deviation on each side of the mean, holds about 68 % of the women.
 
 ## The main distributions
 
-Each of the common distributions from the previous note has its own formula, and from the formula, its expected value and variance follow. Every distribution also has parameters, and the parameters are what control its shape. Change them, and the shape changes, and the expected value and variance change with it.
+Each of the [common distributions](/posts/random-variables-and-distributions/#common-distributions) has its own formula, and from the formula, its expected value and variance follow. Every distribution also has parameters that control its shape. Change them, and the shape changes, and the expected value and variance change with it.
 
 The animations below move the parameters of each distribution through a few values. The dashed red line marks the mean, and the shaded range runs from one standard deviation below the mean to one above it.
 
@@ -185,7 +185,7 @@ For a number picked evenly between 0 and 1, the expected value is $\int_0^1 x \,
 
 ### Normal
 
-The normal distribution was written out in the previous note:
+The density of the normal distribution is
 
 $$
 f(x) = \frac{1}{\sigma \sqrt{2\pi}} \, e^{-\frac{(x - \mu)^2}{2\sigma^2}}
@@ -214,4 +214,4 @@ Here the two parameters are directly the expected value and the standard deviati
 | uniform | $a$, $b$ | $(a + b)/2$ | $(b - a)^2 / 12$ |
 | normal | $\mu$, $\sigma$ | $\mu$ | $\sigma^2$ |
 
-Simply put, the expected value is where a distribution balances, and the variance is the average squared distance from that point. Together they say where a random variable usually lands and how far it tends to stray.
+The expected value is where a distribution balances, and the variance is the average squared distance from that point. Together they say where a random variable usually lands and how far it tends to stray.

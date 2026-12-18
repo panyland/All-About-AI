@@ -14,7 +14,7 @@ In-context learning is a language model picking up a task from the text it is gi
 
 ## A task given by examples
 
-Here is a prompt in the toy language, with two made-up words, "mip" and "tov":
+Here is a prompt in the [toy language](/posts/embeddings/), a made-up language of a few animals, foods and verbs, with two new made-up words, "mip" and "tov":
 
 ```
 cat mip meat tov bird mip cheese tov dog
@@ -38,7 +38,7 @@ A fixed network can do a task that is defined only in its input because of [atte
 
 In step 1, every token looks at the token just before it and notes what kind of word stood there. The vector of a label says nothing about the word it belongs to, so this step is what ties each label to its word. After it, each "mip" carries "came after an animal", and each "tov" carries "came after a food".
 
-In step 2, the last word, "dog", compares itself with those notes, with [queries and keys](/posts/attention-and-transformers/#queries-keys-and-values) as before. Its query says "animal", and the key of each token says what the token came after. The two labels that followed an animal each get a weight of 0.41, and every other token gets 0.02. The output is the weighted average of the labels it looked at.
+In step 2, the last word, "dog", compares itself with those notes, with [queries and keys](/posts/attention-and-transformers/#queries-keys-and-values). Its query says "animal", and the key of each token says what the token came after. The two labels that followed an animal each get a weight of 0.41, and every other token gets 0.02. The output is the weighted average of the labels it looked at.
 
 <figure>
 <div class="linear-maps single"><icl-plot label="A row of nine token boxes, the prompt: cat, mip, meat, tov, bird, mip, cheese, tov, dog. In step 1, a small arrow leads from each token back to the one before it, and each label gets a note: the two mip boxes say after animal, the two tov boxes say after food. In step 2, the last box, dog, is framed as the one asking, and arcs lead from it to every position, with the attention weight under each box: 0.41 under each of the two mip boxes, drawn as thick arcs, and 0.02 under every other box. Below, two bars show the weighted average of the labels, mip 0.83 and tov 0.05, and a box labelled next token shows mip. Then the two labels are swapped in the prompt, cat tov meat mip bird tov cheese mip dog, the same two steps run again, the 0.41 weights now fall on the two tov boxes, the bars show mip 0.05 and tov 0.83, and the next token is tov."></icl-plot></div>

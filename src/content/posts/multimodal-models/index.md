@@ -10,7 +10,7 @@ draft: false
 
 A multimodal model is a model that works with more than one kind of data, such as text and images. A kind of data is called a modality. This note is about the most common case, a language model that can be shown a picture and asked about it.
 
-The [language model](/posts/large-language-models/#limits) of the previous note reads and writes only text. It takes in tokens, and a picture is not made of tokens. It is a grid of pixel values. A [convolutional network](/posts/convolutional-neural-networks/) reads such grids, but all it gives back is a label. This note joins the two, so that a picture goes in and sentences come out.
+A [language model](/posts/large-language-models/#limits) reads and writes only text. It takes in tokens, and a picture is not made of tokens. It is a grid of pixel values. A [convolutional network](/posts/convolutional-neural-networks/) reads such grids, but all it gives back is a label. This note joins the two, so that a picture goes in and sentences come out.
 
 ## What a transformer takes in
 
@@ -20,7 +20,7 @@ So the transformer doesn't need its input to be text. It needs a sequence of vec
 
 ## An image as a sequence
 
-The example images are the 16×16 pixel [blobs](/posts/autoencoders/#the-toy-images) that the autoencoder was trained on, a dark circle or square on a white background, with pixel values from 0 (white) to 1 (black).
+The example images are 16×16 pixel [blobs](/posts/autoencoders/#the-toy-images), each a dark circle or square on a white background, with pixel values from 0 (white) to 1 (black).
 
 Using every pixel as its own token would give 256 tokens for this tiny image and a million for a photo, and a single pixel says almost nothing. So the image is cut into small squares called patches. Here a patch is 4×4 pixels, which gives $4 \times 4 = 16$ patches, numbered row by row from the top left.
 
@@ -30,7 +30,7 @@ $$
 \mathbf{z}_i = W\mathbf{x}_i + \mathbf{p}_i
 $$
 
-The $\mathbf{p}_i$ is a [position vector](/posts/attention-and-transformers/#positional-encoding), one for each of the 16 places in the grid, learned as before. Attention ignores order, so without it the transformer couldn't tell a patch in the top left corner from the same patch at the bottom.
+The $\mathbf{p}_i$ is a [position vector](/posts/attention-and-transformers/#positional-encoding), one for each of the 16 places in the grid, learned like any other weights. Attention ignores order, so without it the transformer couldn't tell a patch in the top left corner from the same patch at the bottom.
 
 In the figure, $W$ has three rows that are chosen by hand to be readable, so each patch becomes three numbers. The first row holds $1/16$ everywhere, which measures how dark the patch is on average. The second row measures the right half of the patch minus the left half, and the third the bottom half minus the top half.
 
@@ -40,7 +40,7 @@ Check the first number for patch 6. Its 16 pixel values add up to 12.66, and $12
 
 In a real model nobody chooses the rows of $W$. They are learned like any other weights, there are hundreds of them, and most can't be read this way. A typical patch is 16×16 pixels in three colours, so $16 \cdot 16 \cdot 3 = 768$ numbers.
 
-The 16 vectors then go through [transformer blocks](/posts/attention-and-transformers/#the-transformer-block). The [causal mask](/posts/attention-and-transformers/#the-causal-mask) is left out. It was there because a language model predicts the next token and must not look ahead, but an image is all there at once, so every patch may look at every other patch. A transformer used on patches like this is called a vision transformer.
+The 16 vectors then go through [transformer blocks](/posts/attention-and-transformers/#the-transformer-block). The [causal mask](/posts/attention-and-transformers/#the-causal-mask) is left out. A language model needs it because it predicts the next token and must not look ahead, but an image is all there at once, so every patch may look at every other patch. A transformer used on patches like this is called a vision transformer.
 
 Applying the same $W$ to every patch is a [convolution](/posts/convolutional-neural-networks/#the-convolution) with three 4×4 filters that move four pixels at a time. The difference from a convolutional network comes after this first step. There, a neuron sees a larger part of the image only after [several layers](/posts/convolutional-neural-networks/#shrinking-the-image). Here, attention lets the patch in one corner look at the patch in the opposite corner already in the first block.
 
@@ -54,7 +54,7 @@ The training data for this is pairs of an image and its caption, a short text th
 - a big circle, with the caption "a big circle"
 - a big square, with the caption "a big square"
 
-Two networks are trained together. A network that turns its input into a vector is called an encoder, as in the autoencoder. The image encoder is the vision transformer from above, and the average of its 16 output vectors is the vector of the image. The text encoder is a transformer that reads the caption's tokens, and the average of its output vectors is the vector of the caption. Both vectors have the same size.
+Two networks are trained together. A network that turns its input into a vector is called an encoder, as in an autoencoder. The image encoder is the vision transformer from above, and the average of its 16 output vectors is the vector of the image. The text encoder is a transformer that reads the caption's tokens, and the average of its output vectors is the vector of the caption. Both vectors have the same size.
 
 ![A diagram in two rows. Top row: a small image of a small dark circle, framed in blue and labelled image, sends an arrow into a yellow box, image encoder, transformer on 16 patches, and from there an arrow leads to a blue-framed box, one vector. Bottom row: an orange-framed box labelled its caption holds the text a small circle, an arrow leads into a yellow box, text encoder, transformer on 3 tokens, and on to an orange-framed box, one vector. Between the two encoders, the note both trained together. Arrows from both vectors lead to a box on the right, cosine similarity, high for a true pair](./figures/two-encoders.svg "Two encoders, one for images and one for text. Each gives one vector, and training makes the two vectors of a true pair point the same way.")
 
@@ -145,9 +145,9 @@ The same recipe works for other kinds of data. Sound is cut into short slices of
 
 ## From text to image
 
-The shared space also works in the other direction, from a text to a picture. The [diffusion model](/posts/diffusion-models/#why-the-results-look-like-the-training-images) generated blob images from noise, and which blob came out was left to chance. To ask for a particular image, its network was to get a sentence as one more input.
+The shared space also works in the other direction, from a text to a picture. A [diffusion model](/posts/diffusion-models/#why-the-results-look-like-the-training-images) generates images from noise, and which image comes out is left to chance. To ask for a particular image, its network gets a sentence as one more input.
 
-That input is the vectors of the sentence, one per token, from a text encoder like the one above. The diffusion model is trained on pairs of an image and its caption. The [training step](/posts/diffusion-models/#training-a-network-to-predict-the-noise) is the same as before, with noise added to the image and the network predicting that noise, except that the network is also given the caption's vectors.
+That input is the vectors of the sentence, one per token, from a text encoder like the one above. The diffusion model is trained on pairs of an image and its caption. The [training step](/posts/diffusion-models/#training-a-network-to-predict-the-noise) is the same, with noise added to the image and the network predicting that noise, except that the network is also given the caption's vectors.
 
 The caption helps with the prediction. When the image is almost all noise, the network can hardly see what is under it, but "a big square" tells it what to look for. So the network learns to use the caption, and when it generates, the sentence steers every step. Starting from pure noise, what it removes each time is whatever is not part of an image of a big square.
 

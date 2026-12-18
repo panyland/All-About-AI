@@ -8,23 +8,23 @@ stage: deep-learning
 draft: false
 ---
 
-An autoencoder is a neural network trained to rebuild its own input after squeezing it through a narrow middle layer. The middle layer is much smaller than the input, so the network has to find a short description of each example that still holds enough to rebuild it. These descriptions are called latent codes, and the space they live in is the latent space. The networks in the earlier notes learned their features to predict a label, while an autoencoder learns them from the inputs alone, which makes it a learned, nonlinear version of [PCA](/posts/principal-component-analysis/). With a small change, the same idea gives a generative model, a network that can make new examples that look like the ones it was trained on.
+An autoencoder is a neural network trained to rebuild its own input after squeezing it through a narrow middle layer. The middle layer is much smaller than the input, so the network has to find a short description of each example that still holds enough to rebuild it. These descriptions are called latent codes, and the space they live in is the latent space. The networks so far learned their features to predict a label, while an autoencoder learns them from the inputs alone, which makes it a learned, nonlinear version of [PCA](/posts/principal-component-analysis/). With a small change, the same idea gives a generative model, a network that can make new examples that look like the ones it was trained on.
 
 ## The toy images
 
 The examples in this note are tiny made-up images, 16×16 pixels, each showing a single dark blob on a white background. A blob is described by three things, its horizontal position, its size and its shape, which is a circle or a square. The images are drawn directly from these numbers, with pixel values from 0 (white) to 1 (black), so every image is a point in 256 dimensions.
 
-Most of those 256 dimensions are wasted. Two numbers and one yes-or-no choice are enough to draw any of the images, but the network only ever sees the pixels. Nobody tells it that position, size and shape exist. The question is whether it can find a short description like that on its own, just from being asked to rebuild the pictures.
+Most of those 256 dimensions are wasted. Two numbers and one yes-or-no choice are enough to draw any of the images, but the network only ever sees the pixels. Nobody tells it that position, size and shape exist. The question is whether it can find a short description like that on its own, only from being asked to rebuild the pictures.
 
-Nothing in this note is actually trained. The latent maps, codes and decoded images below are illustrations, built by hand from the blob parameters to show what a trained network typically learns.
+Nothing in this note is trained. The latent maps, codes and decoded images below are illustrations, built by hand from the blob parameters to show what a trained network typically learns.
 
 ## Encoder, bottleneck, decoder
 
-An autoencoder has two halves. The encoder is an ordinary [multilayer perceptron](/posts/multilayer-perceptron/) that takes the 256 pixels and narrows down, here to 64 ReLU neurons and then to just 2 numbers, the latent code $\mathbf{z} = (z_1, z_2)$. The decoder is a second network that does the reverse, from the 2 numbers to 64 neurons and back to 256 pixels. Its last layer has a sigmoid, so every output pixel lies between 0 and 1.
+An autoencoder has two halves. The encoder is an ordinary [multilayer perceptron](/posts/multilayer-perceptron/) that takes the 256 pixels and narrows down, here to 64 ReLU neurons and then to 2 numbers, the latent code $\mathbf{z} = (z_1, z_2)$. The decoder is a second network that does the reverse, from the 2 numbers to 64 neurons and back to 256 pixels. Its last layer has a sigmoid, so every output pixel lies between 0 and 1.
 
 ![A diagram from left to right. A 16 by 16 image of a black circle, labelled input, 256 pixels, goes into a blue trapezoid labelled encoder, 256 to 64 to 2, that narrows to a small box holding z1 and z2, labelled bottleneck, latent code. From there an orange trapezoid labelled decoder, 2 to 64 to 256, widens again and gives a slightly softer copy of the circle, labelled reconstruction, 256 pixels](./figures/ae-diagram.svg "The encoder squeezes 256 pixels into 2 numbers, and the decoder has to rebuild the image from those 2 numbers alone.")
 
-The narrow middle is called the bottleneck. Everything the decoder knows about the image has to pass through it, so the 2 numbers must carry whatever matters most. Without the bottleneck, the task would be trivial, since a network with 256 numbers in the middle could simply copy every pixel through and learn nothing useful.
+The narrow middle is called the bottleneck. Everything the decoder knows about the image has to pass through it, so the 2 numbers must carry whatever matters most. Without the bottleneck, the task would be trivial, since a network with 256 numbers in the middle could copy every pixel through and learn nothing useful.
 
 The two halves are trained together, as one network whose target is its own input. The loss is the reconstruction loss, the squared error summed over the pixels:
 
@@ -42,7 +42,7 @@ No labels are needed. The input is its own target, so an autoencoder can learn f
 
 The two are closely related. An autoencoder with linear layers only, no activations, trained with squared error, ends up describing the data with the same $k$-dimensional subspace as PCA. Its $k$ directions may be tilted or stretched versions of the principal components, but they span the same flat space.
 
-The activations are what make the difference. One limit of [PCA](/posts/principal-component-analysis/) was that it only finds straight directions, so data along a curve needs as many components as the curve bends through. With ReLU layers in the encoder and decoder, the autoencoder can bend its description to follow the data. Simply put, an autoencoder is a nonlinear PCA. It still squeezes the data into a few numbers, but the surface it keeps no longer has to be flat.
+The activations are what make the difference. [PCA](/posts/principal-component-analysis/) only finds straight directions, so data along a curve needs as many components as the curve bends through. With ReLU layers in the encoder and decoder, the autoencoder can bend its description to follow the data. An autoencoder is a nonlinear PCA. It still squeezes the data into a few numbers, but the surface it keeps no longer has to be flat.
 
 The blob images show why this matters. Sliding a blob one pixel to the right changes a whole edge of dark pixels at once, and the average of two blob images is two faint blobs, not one blob in between. So the images of all positions lie on a curved surface inside the 256 dimensions, not on a flat one. PCA needs many components to follow it, while a nonlinear encoder can, in principle, describe the position with a single number.
 
@@ -66,7 +66,7 @@ The map is also messy in ways that matter. The patches are bent, the position ru
 
 A generative model is a model that can produce new examples that look like its training data. In terms of [probability](/posts/random-variables-and-distributions/), the training images come from some unknown distribution, and a generative model learns an approximation of it that it can [sample](/posts/sampling-and-the-law-of-large-numbers/) from. A new sample should be a blob that wasn't in the training set but could have been.
 
-The models in the earlier notes were the other kind. A classifier like [logistic regression](/posts/linear-models/) learns the probability of a label given an input, so it can tell circles from squares, but it can't draw a new circle.
+The models so far were the other kind. A classifier like [logistic regression](/posts/linear-models/) learns the probability of a label given an input, so it can tell circles from squares, but it can't draw a new circle.
 
 An autoencoder looks like a good start. The decoder already turns 2 numbers into an image, so a new image should only need a new pair of numbers. Pick a random point in the latent space, decode it, and out comes a new blob.
 
@@ -92,7 +92,7 @@ $$
 \mathbf{z} = \boldsymbol{\mu} + \boldsymbol{\sigma} \odot \boldsymbol{\epsilon}
 $$
 
-where $\odot$ means multiplying coordinate by coordinate. The result has exactly the distribution the encoder asked for, but now $\mathbf{z}$ is an ordinary function of $\boldsymbol{\mu}$ and $\boldsymbol{\sigma}$. The random $\boldsymbol{\epsilon}$ is just another input, and the [chain rule](/posts/the-chain-rule/) gives the gradient with respect to the encoder's outputs as usual. This is called the reparameterization trick.
+where $\odot$ means multiplying coordinate by coordinate. The result has exactly the distribution the encoder asked for, but now $\mathbf{z}$ is an ordinary function of $\boldsymbol{\mu}$ and $\boldsymbol{\sigma}$. The random $\boldsymbol{\epsilon}$ is one more input, and the [chain rule](/posts/the-chain-rule/) gives the gradient with respect to the encoder's outputs as usual. This is called the reparameterization trick.
 
 ![A diagram from left to right. A 16 by 16 image of a black circle, labelled input, 256 pixels, goes into a blue trapezoid labelled encoder, 256 to 64 to 2 and 2. Two arrows leave it, to a small box labelled mu, mean, and a small box labelled sigma, standard deviation. Both feed a box holding z1 and z2, with the formula z equals mu plus sigma times epsilon above it. An arrow from below, labelled random epsilon, standard normal, also enters this box. From there an orange trapezoid labelled decoder, 2 to 64 to 256, gives a slightly softer copy of the circle, labelled reconstruction, 256 pixels](./figures/vae-diagram.svg "A VAE. The encoder gives a mean and a standard deviation for each latent coordinate, the code is built from them and a random ε that enters from the side, and the decoder rebuilds the image from that code.")
 
@@ -100,7 +100,7 @@ where $\odot$ means multiplying coordinate by coordinate. The result has exactly
 
 The randomness alone isn't enough. The encoder could make every $\sigma$ tiny, so the clouds shrink back to points, or push the means far apart, so the clouds never overlap. The second change stops this. A second term in the loss pulls each image's cloud towards a standard normal in every coordinate, written $\mathcal{N}(0, I)$, two independent standard normal numbers in the 2D case.
 
-The pull is measured with the [KL divergence](/posts/entropy/), the extra cost of expecting one distribution while the data follows another. It was [computed earlier](/posts/entropy/) for discrete distributions, and the same definition works for densities. For a normal with mean $\mu$ and variance $\sigma^2$, written $\mathcal{N}(\mu, \sigma^2)$, against a standard normal, it has a short formula, with the natural logarithm:
+The pull is measured with the [KL divergence](/posts/entropy/), the extra cost of expecting one distribution while the data follows another. The definition for discrete distributions works for densities too. For a normal with mean $\mu$ and variance $\sigma^2$, written $\mathcal{N}(\mu, \sigma^2)$, against a standard normal, it has a short formula, with the natural logarithm:
 
 $$
 D_{\mathrm{KL}}\big(\mathcal{N}(\mu, \sigma^2) \,\|\, \mathcal{N}(0, 1)\big) = \tfrac{1}{2} \left( \mu^2 + \sigma^2 - 1 - \ln \sigma^2 \right)
@@ -165,7 +165,7 @@ L_G &= -\ln D(G(\mathbf{z}))
 \end{aligned}
 $$
 
-In the generator step, [backpropagation](/posts/backpropagation/) passes the gradient from the discriminator's output back through the discriminator, without changing its weights, and on into the generator. Simply put, the discriminator is the generator's loss function, a learned one that keeps changing as the discriminator improves.
+In the generator step, [backpropagation](/posts/backpropagation/) passes the gradient from the discriminator's output back through the discriminator, without changing its weights, and on into the generator. The discriminator is the generator's loss function, a learned one that keeps changing as the discriminator improves.
 
 If training goes well, the generated images become so close to the real ones that the discriminator can do no better than guessing, $D = 0.5$ for every image. GANs make much sharper images than VAEs, because a blurry image is exactly what a discriminator learns to spot, so nothing rewards averaging.
 

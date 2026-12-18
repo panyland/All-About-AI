@@ -8,7 +8,7 @@ stage: classical-ml
 draft: false
 ---
 
-Naive Bayes is a classifier that applies [Bayes' theorem](/posts/bayes-theorem/) with many clues at once, assuming that the clues are independent once the class is known. The [previous note](/posts/k-nearest-neighbors/) ended with kNN losing its footing when there are many features, most of them uninformative. Text is exactly that case, since an email can be described by which of 100,000 words it contains, and naive Bayes handles it with ease. The Bayes' theorem note combined two clues, missing metadata and a square size, to move the probability that an image was AI-generated from 0.05 to 0.88. Naive Bayes is the same step with thousands of clues, and with the probabilities learned from data.
+Naive Bayes is a classifier that applies [Bayes' theorem](/posts/bayes-theorem/) with many clues at once, assuming that the clues are independent once the class is known. [kNN](/posts/k-nearest-neighbors/) loses its footing when there are many features, most of them uninformative. Text is exactly that case, since an email can be described by which of 100,000 words it contains, and naive Bayes handles it with ease. With two clues about an image, missing metadata and a square size, Bayes' theorem moved the probability that the image was AI-generated from 0.05 to 0.88. Naive Bayes is the same step with thousands of clues, and with the probabilities learned from data.
 
 ## A spam filter made of words
 
@@ -28,7 +28,7 @@ $$
 P(w_1, \dots, w_n \mid \text{spam}) \approx P(w_1 \mid \text{spam}) \, P(w_2 \mid \text{spam}) \cdots P(w_n \mid \text{spam})
 $$
 
-This is the product rule for [independent events](/posts/probability/), applied within one class. The words are assumed independent among spam emails, not overall, which is called conditional independence. Simply put, once you know an email is spam, seeing "free" tells you nothing more about whether "winner" appears too. The same is done for normal email.
+This is the product rule for [independent events](/posts/probability/), applied within one class. The words are assumed independent among spam emails, not overall, which is called conditional independence. Once you know an email is spam, seeing "free" tells you nothing more about whether "winner" appears too. The same is done for normal email.
 
 The email is treated as a bag of words. Only which words appear counts, not their order, so "not free" and "free, not" look the same to the model.
 
@@ -68,9 +68,9 @@ The log-odds make this even simpler. Taking the logarithm turns each multiplicat
 
 ## Two practical fixes
 
-**Logarithms.** A real email has hundreds of words, and the product of hundreds of small probabilities shrinks very fast, as [seen earlier](/posts/probability/). With 300 words at around 0.01 each, the product is $10^{-600}$, far below the smallest number a computer can store, about $10^{-308}$. Both scores become exactly 0 and can't be compared. Adding log-probabilities instead of multiplying probabilities keeps the numbers in a normal range, and the class with the larger sum wins.
+**Logarithms.** A real email has hundreds of words, and the product of hundreds of small probabilities [shrinks very fast](/posts/probability/). With 300 words at around 0.01 each, the product is $10^{-600}$, far below the smallest number a computer can store, about $10^{-308}$. Both scores become exactly 0 and can't be compared. Adding log-probabilities instead of multiplying probabilities keeps the numbers in a normal range, and the class with the larger sum wins.
 
-**Smoothing.** Say the word "lottery" appeared in 30 spam emails and in no normal ones. Then $P(\text{lottery} \mid \text{normal}) = 0$, and any email containing "lottery" gets a normal score of exactly 0, whatever else it says. One word vetoes all the others, just because the training data happened to be missing it. The fix is to add 1 to every count, called Laplace smoothing. A word either appears in an email or doesn't, so 1 is added to both outcomes, and the 600 normal emails count as 602. The estimate becomes $(0 + 1) / (600 + 2) \approx 0.0017$ instead of 0. Adding 1 to both outcomes is the [flat prior](/posts/bayesian-inference/) of Bayesian inference. There, 3 cats in 3 images gave a posterior mean of 4/5 instead of 1, and here 0 of 600 gives 1/602 instead of 0. That is still small, so "lottery" still points strongly to spam, but it can be outvoted.
+**Smoothing.** Say the word "lottery" appeared in 30 spam emails and in no normal ones. Then $P(\text{lottery} \mid \text{normal}) = 0$, and any email containing "lottery" gets a normal score of exactly 0, whatever else it says. One word vetoes all the others, only because the training data happened to be missing it. The fix is to add 1 to every count, called Laplace smoothing. A word either appears in an email or doesn't, so 1 is added to both outcomes, and the 600 normal emails count as 602. The estimate becomes $(0 + 1) / (600 + 2) \approx 0.0017$ instead of 0. Adding 1 to both outcomes is the [flat prior](/posts/bayesian-inference/) of Bayesian inference, under which 3 cats in 3 images give a posterior mean of 4/5 instead of 1. Here 0 of 600 gives 1/602 instead of 0. That is still small, so "lottery" still points strongly to spam, but it can be outvoted.
 
 ## Why naive works
 
@@ -82,4 +82,4 @@ For number features, like a size or a temperature, there is nothing to count. Ga
 
 ## Summary
 
-Simply put, naive Bayes is Bayes' theorem with many clues, assuming that the clues are independent within each class. Training is counting, the prior from the share of each class and the likelihoods from the share of each class that has each feature. A prediction multiplies the prior by the likelihoods, in practice by adding logarithms, and adding 1 to every count stops unseen words from vetoing the rest. The assumption is false and makes the probabilities overconfident, but the class ranking is often still right, which makes naive Bayes a fast, simple and strong choice for text.
+Naive Bayes is Bayes' theorem with many clues, assuming that the clues are independent within each class. Training is counting, the prior from the share of each class and the likelihoods from the share of each class that has each feature. A prediction multiplies the prior by the likelihoods, in practice by adding logarithms, and adding 1 to every count stops unseen words from vetoing the rest. The assumption is false and makes the probabilities overconfident, but the class ranking is often still right, which makes naive Bayes a fast, simple and strong choice for text.

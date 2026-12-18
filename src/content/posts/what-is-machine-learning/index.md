@@ -8,15 +8,15 @@ stage: classical-ml
 draft: false
 ---
 
-Machine learning is a way of building programs where the behaviour comes from examples instead of from rules a person writes. You show the program many inputs together with the right answers, and it adjusts itself until its own answers match. The [optimization problems](/posts/optimization-problems/) so far always started from a function to minimise that was simply given. In machine learning, that function comes from data. It measures how wrong the program's answers are on the examples, and minimising it is the learning. The foundations notes gave the language of vectors, functions and derivatives, the statistics notes a way to reason about noisy data, and this note puts all three together.
+Machine learning builds programs whose behaviour comes from examples instead of from rules a person writes. You show the program many inputs together with the right answers, and it adjusts itself until its own answers match. The [optimization problems](/posts/optimization-problems/) so far always started from a function to minimise that was given. In machine learning, that function comes from data. It measures how wrong the program's answers are on the examples, and minimising it is the learning. The foundations notes gave the language of vectors, functions and derivatives, the statistics notes a way to reason about noisy data, and this note puts all three together.
 
 ## Programs written by hand
 
-A normal program is a list of rules. Someone who understands the task writes down exactly what the computer should do for each input, step by step. To compute the mean of 1,000 numbers, the rule is simple: add them up and divide by 1,000. The person writing the program knows the answer method, and the computer just follows it fast and without mistakes.
+A normal program is a list of rules. Someone who understands the task writes down exactly what the computer should do for each input, step by step. To compute the mean of 1,000 numbers, the rule is simple: add them up and divide by 1,000. The person writing the program knows the answer method, and the computer follows it fast and without mistakes.
 
 This works well as long as someone can say what the rules are. Sorting a list, computing taxes or finding the shortest route on a map all have rules that can be written down, even if they are long.
 
-Now try to write the rules for recognising a handwritten 7. To a computer, a small 28 × 28 pixel image is just 784 numbers, one brightness value per pixel, so it is a [vector](/posts/vectors/) with 784 entries. The program has to decide from those 784 numbers whether they show a 7.
+Now try to write the rules for recognising a handwritten 7. To a computer, a small 28 × 28 pixel image is 784 numbers, one brightness value per pixel, so it is a [vector](/posts/vectors/) with 784 entries. The program has to decide from those 784 numbers whether they show a 7.
 
 A first try could be "a horizontal stroke at the top, and a diagonal stroke going down to the left". But people write a 7 with a short top or a long one, slanted or upright, with a line across the middle or without it, thick or thin, small in a corner or filling the whole image. Shift the same 7 by two pixels and almost all of the 784 numbers change. Every rule needs exceptions, the exceptions need their own exceptions, and a 1 or a 4 can still pass all of them.
 
@@ -26,7 +26,7 @@ The problem is that people recognise a 7 without knowing how they do it. The kno
 
 Writing down the answers is easy, though. Anyone can look at 10,000 images and label each one "7" or "not 7". Machine learning turns the problem around. Instead of rules, you give the program examples with their answers, and the program finds the rules itself.
 
-Simply put, the person no longer writes the method. They choose a family of possible methods with adjustable numbers in it, and the computer tunes those numbers until the method gets the examples right. That tuning is the learning.
+The person no longer writes the method. They choose a family of possible methods with adjustable numbers in it, and the computer tunes those numbers until the method gets the examples right. That tuning is the learning.
 
 ## Data
 
@@ -68,7 +68,7 @@ $$
 
 That is exactly an [optimization problem](/posts/optimization-problems/), with the parameters as the input and the loss as the objective function. For the straight line, least squares even has a formula for the answer. For almost every other model it doesn't, and the minimum has to be found by searching.
 
-The search is [gradient descent](/posts/gradient-descent/). Compute the gradient of the loss with respect to the parameters, take a small step against it, and repeat. The loss is an average over the data, so a random batch gives a cheap estimate of the gradient, which is [stochastic gradient descent](/posts/stochastic-gradient-descent/), and [momentum and Adam](/posts/momentum-and-adam/) make the steps steadier. The SGD note already trained this exact model on this exact data, and found $c = 1.00$ and $m = 0.52$, close to the true line $1 + 0.5t$.
+The search is [gradient descent](/posts/gradient-descent/). Compute the gradient of the loss with respect to the parameters, take a small step against it, and repeat. The loss is an average over the data, so a random batch gives a cheap estimate of the gradient, which is [stochastic gradient descent](/posts/stochastic-gradient-descent/), and [momentum and Adam](/posts/momentum-and-adam/) make the steps steadier. SGD has already been run on this exact model and this exact data, and it found $c = 1.00$ and $m = 0.52$, close to the true line $1 + 0.5t$.
 
 Put together, model, loss and optimizer form a loop. The data goes into the model, the predictions go into the loss together with the targets, the gradient of the loss goes to the optimizer, and the optimizer updates the parameters of the model. Then the same thing happens again with the next batch.
 
@@ -78,7 +78,7 @@ Put together, model, loss and optimizer form a loop. The data goes into the mode
 
 A small training loss is not the goal, though. Nobody needs a program that predicts the targets they already have. The point is to predict the targets of new inputs, images that nobody has labelled yet, or tomorrow's temperature. How well a model does on new data from the same source is called generalization.
 
-Here statistics comes back a second time. The data is a sample from some [distribution](/posts/random-variables-and-distributions/), and new data will come from the same one. What you really want to minimise is the [expected loss](/posts/expectation-and-variance/) over that whole distribution, but you can't compute it, because you only have the sample. The training loss is an estimate of it, an average over the data you happen to have.
+Here statistics comes back a second time. The data is a sample from some [distribution](/posts/random-variables-and-distributions/), and new data will come from the same one. What you want to minimise is the [expected loss](/posts/expectation-and-variance/) over that whole distribution, but you can't compute it, because you only have the sample. The training loss is an estimate of it, an average over the data you happen to have.
 
 By the [law of large numbers](/posts/sampling-and-the-law-of-large-numbers/), an average over a sample settles on the expected value. But this only holds for a fixed choice of parameters. Training picks the parameters that make the training loss small on this particular sample, so the training loss of the trained model is too optimistic. The model has been fitted to the noise of this sample as well as to the pattern underneath.
 
@@ -96,8 +96,8 @@ Every method in machine learning follows the same recipe, and they differ in the
 
 Whatever the model, the same question about new data comes up. A model that is too simple misses the pattern, and one that is too flexible learns the noise, as the curve above did. Choosing a model that generalizes well is the main problem of machine learning, much more than reaching the minimum of the training loss.
 
-Seen this way, machine learning is statistics with a computer doing the fitting, and it is sometimes called statistical learning for that reason. A machine learning model is a statistical model, a function with parameters plus an assumption about the noise, and training is estimating its parameters from a sample. The models get much larger than a straight line, but there is nothing more mysterious about them than that.
+Seen this way, machine learning is statistics with a computer doing the fitting, so it is sometimes called statistical learning. A machine learning model is a statistical model, a function with parameters plus an assumption about the noise, and training is estimating its parameters from a sample. The models get much larger than a straight line, but there is nothing more mysterious about them than that.
 
 ## Summary
 
-Simply put, machine learning builds a program from examples instead of hand-written rules, which is needed whenever people can give the answers but not the method, like recognising a handwritten 7. Besides the data, it has three pieces. The model is a function $f_\theta$ with adjustable parameters, built from vectors and matrices. The loss measures how wrong the predictions are, and comes from maximum likelihood, as squared error or cross-entropy. Training minimises the loss with gradient descent and its variants. And what counts in the end is generalization, the expected loss on new data, which the training loss underestimates and a separate test set measures.
+Machine learning builds a program from examples instead of hand-written rules, which is needed whenever people can give the answers but not the method, like recognising a handwritten 7. Besides the data, it has three pieces. The model is a function $f_\theta$ with adjustable parameters, built from vectors and matrices. The loss measures how wrong the predictions are, and comes from maximum likelihood, as squared error or cross-entropy. Training minimises the loss with gradient descent and its variants. And what counts in the end is generalization, the expected loss on new data, which the training loss underestimates and a separate test set measures.

@@ -10,11 +10,11 @@ draft: false
 
 Memory, for an agent, is whatever lets it use something from earlier, from an earlier step of the task or from an earlier conversation. The model itself keeps nothing between two runs. Its only memory is its [context](/posts/in-context-learning/#the-system-prompt-and-the-context), the one text it is given each time.
 
-The [previous note](/posts/ai-agents/#limits) left two problems with that. The context grows with every step and is read again in full on every run, and at some point the context window is full. This note is about what is done about both, and about how anything survives the end of a conversation.
+That leaves an agent with [two problems](/posts/ai-agents/#limits). The context grows with every step and is read again in full on every run, and at some point the context window is full. This note is about what is done about both, and about how anything survives the end of a conversation.
 
 ## Rereading is cheap
 
-In its seven runs, the [coding agent](/posts/ai-agents/#one-run-step-by-step) read 28 parts of context, because each run read everything before it again. Most of that work is the same every time, and it doesn't have to be redone.
+In its seven runs, the [coding agent](/posts/ai-agents/#one-run-step-by-step), a model that fixed a bug in a function called `mean` by calling tools in a loop, read 28 parts of context, because each run read everything before it again. Most of that work is the same every time, and it doesn't have to be redone.
 
 The reason is the [causal mask](/posts/attention-and-transformers/#the-causal-mask). Under it, a token only looks at the tokens before it, so nothing that comes later can change what an earlier token computes. When a token is added at the end of a text, the [keys and values](/posts/attention-and-transformers/#queries-keys-and-values) of all earlier tokens stay exactly as they were, in every layer.
 
@@ -32,7 +32,7 @@ The cache only holds as long as the beginning of the text doesn't change. If one
 
 The cache makes a long context cheaper. It doesn't make the [context window](/posts/large-language-models/#limits) larger. Say the window is 1,000 tokens, a made-up size to keep the numbers small, and say the agent has a longer job this time. After fixing `mean`, it is to add a `median` and a `variance` function to `stats.py`, each with a test. The system prompt and the tool descriptions take 150, the task 20, and each step adds its call and its result. After eight steps the context holds 940 tokens, and the next step won't fit.
 
-The simplest fix was [dropping the oldest part](/posts/in-context-learning/#the-system-prompt-and-the-context). For an agent that is a bad trade, because the oldest part holds the task itself and what has already been tried.
+The simplest fix is [dropping the oldest part](/posts/in-context-learning/#the-system-prompt-and-the-context). For an agent that is a bad trade, because the oldest part holds the task itself and what has already been tried.
 
 The usual fix is compaction. The harness asks the model to write a summary of the work so far, with what was asked, what has been done and what is left to do. Then it starts a new context with the system prompt, the summary and the last few steps word for word. Everything else is thrown away.
 

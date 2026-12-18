@@ -8,11 +8,11 @@ stage: optimization
 draft: false
 ---
 
-Stochastic gradient descent (SGD) is gradient descent with an estimated gradient. Each step uses a small random batch of the data, not all of it, which makes a step far cheaper but also noisy. The [previous note](/posts/gradient-descent/) computed the exact gradient at every step, which is fine for four data points. With a million, every single step would go through all million of them, and SGD is the way around that.
+Stochastic gradient descent (SGD) is gradient descent with an estimated gradient. Each step uses a small random batch of the data, not all of it, which makes a step far cheaper but also noisy. [Gradient descent](/posts/gradient-descent/) computes the exact gradient at every step, which is fine for four data points. With a million, every step would go through all million of them, and SGD is the way around that.
 
 ## The gradient is an average
 
-Most objective functions are an average over the data. Take 1,000 points scattered around the line $y = 1 + 0.5t$, with $t$ between $-1$ and $2$ and normal noise with standard deviation 0.5, and fit a line $y = c + mt$ by least squares. Using the mean of the squared misses, which has its minimum at the same place as the sum,
+Most objective functions are an average over the data. Take 1,000 points scattered around the line $y = 1 + 0.5t$, with $t$ between $-1$ and $2$ and normal noise with standard deviation 0.5, and fit a line $y = c + mt$ by [least squares](/posts/least-squares/). Using the mean of the squared misses, which has its minimum at the same place as the sum,
 
 $$
 f(c, m) = \frac{1}{n} \sum_{i=1}^{n} (c + m t_i - y_i)^2
@@ -30,7 +30,7 @@ Each $\nabla f_i$ says which way point $i$ alone would like the line to move. Th
 
 ## A batch gives an estimate
 
-The average of 1,000 numbers can be estimated from a random sample of them, which is what the [law of large numbers](/posts/sampling-and-the-law-of-large-numbers/) is about. SGD does exactly that. Pick a random batch $B$ of $b$ points, and average only their gradients:
+By the [law of large numbers](/posts/sampling-and-the-law-of-large-numbers/), the average of 1,000 numbers can be estimated from a random sample of them. SGD does exactly that. Pick a random batch $B$ of $b$ points, and average only their gradients:
 
 $$
 g_B = \frac{1}{b} \sum_{i \in B} \nabla f_i
@@ -91,4 +91,4 @@ A smaller step moves less per noisy estimate, and a larger batch makes the estim
 
 ## Summary
 
-Simply put, SGD replaces the exact gradient, an average over all the data, with the average over a small random batch. The estimate is right on average, and its spread shrinks like $1/\sqrt{b}$ with the batch size $b$. Each step is noisy, but so cheap that SGD gets close to the minimum with a small fraction of the work gradient descent needs. Near the minimum, the noise doesn't go away, so SGD keeps wandering in a small region around it, and a smaller step size or a larger batch keeps that region small.
+SGD replaces the exact gradient, an average over all the data, with the average over a small random batch. The estimate is right on average, and its spread shrinks like $1/\sqrt{b}$ with the batch size $b$. Each step is noisy, but so cheap that SGD gets close to the minimum with a small fraction of the work gradient descent needs. Near the minimum, the noise doesn't go away, so SGD keeps wandering in a small region around it, and a smaller step size or a larger batch keeps that region small.

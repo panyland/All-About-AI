@@ -22,7 +22,7 @@ $$
 \mathbf{w} \cdot \mathbf{x} + b = 0
 $$
 
-Points with a positive score are classified as malignant and points with a negative score as benign. The edges of the street are the lines where the score is $+1$ and $-1$. The fastest way to change the score is to move in the direction of $\mathbf{w}$, and by the [dot product](/posts/the-dot-product/), a step of length $d$ in that direction changes the score by $d \, \|\mathbf{w}\|$. Going from a score of 0 to 1 therefore takes a distance of $1 / \|\mathbf{w}\|$, and the width of the street is
+Points with a positive score are classified as malignant and points with a negative score as benign. The edges of the street are the lines where the score is $+1$ and $-1$. The fastest way to change the score is to move in the direction of $\mathbf{w}$, and by the [dot product](/posts/the-dot-product/), a step of length $d$ in that direction changes the score by $d \, \|\mathbf{w}\|$. So going from a score of 0 to 1 takes a distance of $1 / \|\mathbf{w}\|$, and the width of the street is
 
 $$
 \text{margin} = \frac{2}{\|\mathbf{w}\|}
@@ -34,7 +34,7 @@ $$
 \min_{\mathbf{w}, b} \ \tfrac{1}{2} \|\mathbf{w}\|^2 \quad \text{subject to} \quad y_i (\mathbf{w} \cdot \mathbf{x}_i + b) \ge 1 \ \text{for every } i
 $$
 
-This is a [constrained optimization](/posts/constrained-optimization/) problem, with one inequality constraint per training point. That note showed that an inequality constraint is either active, with the point right on the boundary, or inactive, with its Lagrange multiplier equal to zero. Here, the active constraints belong to the points on the edges of the street. These are the support vectors. Every other point has a multiplier of zero and doesn't affect the solution at all, so it could move or be deleted without changing the boundary.
+This is a [constrained optimization](/posts/constrained-optimization/) problem, with one inequality constraint per training point. An inequality constraint is either active, with the point right on the boundary, or inactive, with its Lagrange multiplier equal to zero. Here, the active constraints belong to the points on the edges of the street. These are the support vectors. Every other point has a multiplier of zero and doesn't affect the solution at all, so it could move or be deleted without changing the boundary.
 
 Since the margin is a distance, the features are standardized first, as in [k-nearest neighbors](/posts/k-nearest-neighbors/). Otherwise the radius, which runs from 8 to 36, would dominate the concave points, which run from 0 to 0.29.
 
@@ -61,7 +61,7 @@ The first term asks for a wide street, the second for few violations, and the nu
 
 With $C = 0.003$, violations are cheap, so the street is wide, and 254 of the 400 tumours lie in it or beyond, all of them support vectors. The boundary is pulled around by many points and gets 91.1 % of the test tumours right. As $C$ grows, violations get expensive, and the street narrows to stay clear of as many points as it can. At $C = 1$ there are 60 support vectors, and at $C = 100$ there are 52. The test accuracy stays between 93.5 and 94.7 % for every $C$ from 0.01 up.
 
-Like the [regularization](/posts/regularization/) strength, $C$ trades bias against variance. Small $C$ means a stiff, heavily regularized boundary, large $C$ means one that bends to individual points, and the value is chosen by [cross-validation](/posts/evaluating-models/). Simply put, the $\frac{1}{2}\|\mathbf{w}\|^2$ term is a ridge penalty, and the hinge loss is the data term.
+Like the [regularization](/posts/regularization/) strength, $C$ trades bias against variance. Small $C$ means a stiff, heavily regularized boundary, large $C$ means one that bends to individual points, and the value is chosen by [cross-validation](/posts/evaluating-models/). The $\frac{1}{2}\|\mathbf{w}\|^2$ term is a ridge penalty, and the hinge loss is the data term.
 
 ## The kernel trick
 
@@ -91,4 +91,4 @@ Their limits are practical. A kernel SVM compares every training point with ever
 
 ## Summary
 
-Simply put, an SVM draws the boundary with the widest street between the classes. Maximizing the margin $2 / \|\mathbf{w}\|$ is a constrained optimization problem, and only the points on the edges of the street, the support vectors, have nonzero multipliers and decide the boundary. The soft margin lets points into the street at a cost set by $C$, through the hinge loss. Kernels make the boundary curved by working in a lifted space through dot products alone, and the RBF kernel does it with a similarity based on distance, but the kernel itself is still chosen by hand. On good features, the SVM, logistic regression and LDA draw nearly the same line.
+An SVM draws the boundary with the widest street between the classes. Maximizing the margin $2 / \|\mathbf{w}\|$ is a constrained optimization problem, and only the points on the edges of the street, the support vectors, have nonzero multipliers and decide the boundary. The soft margin lets points into the street at a cost set by $C$, through the hinge loss. Kernels make the boundary curved by working in a lifted space through dot products alone, and the RBF kernel does it with a similarity based on distance, but the kernel itself is still chosen by hand. On good features, the SVM, logistic regression and LDA draw nearly the same line.

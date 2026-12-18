@@ -69,4 +69,4 @@ k-means assigns each point to its nearest centre, so the boundaries between clus
 
 ## Summary
 
-Simply put, k-means finds $k$ groups in unlabelled data by repeating two steps, assigning each point to its nearest centre and moving each centre to the mean of its points. Each step lowers the total squared distance, so it always stops, but possibly in a poor local minimum, which several restarts or the spread-out k-means++ start avoid. The number of clusters comes from the elbow of that distance and from what the clusters are for, and the method works best for round groups of similar size on standardized features.
+k-means finds $k$ groups in unlabelled data by repeating two steps, assigning each point to its nearest centre and moving each centre to the mean of its points. Each step lowers the total squared distance, so it always stops, but possibly in a poor local minimum, which several restarts or the spread-out k-means++ start avoid. The number of clusters comes from the elbow of that distance and from what the clusters are for, and the method works best for round groups of similar size on standardized features.

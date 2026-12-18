@@ -10,7 +10,7 @@ draft: false
 
 A multi-agent system is several agents working on one job. One of them, the lead agent, splits the job into parts, hands each part to another agent, and puts the results together. Each agent has its own context.
 
-The [previous note](/posts/memory-and-context/#limits) ended on the reason for it. One agent has one context, and a large job has parts that have little to do with each other. All of them crowd into the same window, and what one part left behind gets in the way of the next.
+The reason for it is that [one agent has one context](/posts/memory-and-context/#limits), and a large job has parts that have little to do with each other. All of them crowd into the same window, and what one part left behind gets in the way of the next.
 
 ## An agent as a tool
 
@@ -37,7 +37,7 @@ The lead has three roles to start, and each has its own tools.
 - The **builder** can read and write files and run code. It writes the page and the code that draws the chart.
 - The **reviewer** can open the finished page and take a screenshot of it. It looks at the result the way a reader would.
 
-The numbers in the animation are made up. Every context window is 1,000 tokens, as in the [previous note](/posts/memory-and-context/#when-the-window-is-full).
+The numbers in the animation are made up. Every [context window](/posts/memory-and-context/#when-the-window-is-full) is 1,000 tokens.
 
 <figure>
 <div class="linear-maps single"><multi-agent-plot label="At the top, the lead agent with its context as a bar, a window of 1,000 tokens. Below, three columns, researcher, builder and reviewer, each with its own context bar, the brief it was given and the report it sends back. At the bottom, the files of the project, shared by all agents. The person gives the lead a task. The lead starts the researcher and the builder at the same time. The researcher's brief is to find a definition and a coin example and write notes.md, and its context fills to 800 tokens. The builder's brief is to chart the share of heads over 1,000 tosses and save chart.png, and its context fills to 500 tokens. Both report in one sentence, their contexts are thrown away, and notes.md and chart.png appear among the files. The lead starts the builder again, to write page.html from notes.md with chart.png in it, 700 tokens, and page.html appears. The lead starts the reviewer, to open page.html, look at it and report any problems. Its context of 530 tokens includes a screenshot of 200 tokens, and it reports that two labels on the chart overlap. The lead starts the builder a third time to move the labels apart, 400 tokens, and the reviewer a second time, 480 tokens, which finds no problems. The lead's own context grows by a brief and a report of 30 tokens each per start and ends at 530 of 1,000 tokens."></multi-agent-plot></div>

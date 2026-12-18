@@ -18,7 +18,7 @@ $$
 \nabla L = \left( \frac{\partial L}{\partial w_1}, \, \frac{\partial L}{\partial w_2}, \, \dots, \, \frac{\partial L}{\partial w_n} \right)
 $$
 
-Each entry says how much the loss changes when that one parameter is nudged. Gradient descent then moves every parameter a small step against its own entry, $w_i \leftarrow w_i - \eta \, \frac{\partial L}{\partial w_i}$, with the learning rate $\eta$. The only new thing is the size. The network for 28×28 digits in the [previous note](/posts/multilayer-perceptron/) had 101,770 parameters, so its gradient is a vector of 101,770 partial derivatives, and it is needed again at every training step.
+Each entry says how much the loss changes when that one parameter is nudged. Gradient descent then moves every parameter a small step against its own entry, $w_i \leftarrow w_i - \eta \, \frac{\partial L}{\partial w_i}$, with the learning rate $\eta$. The only new thing is the size. A [multilayer perceptron](/posts/multilayer-perceptron/) for 28×28 digit images with 128 hidden neurons has 101,770 parameters, so its gradient is a vector of 101,770 partial derivatives, and it is needed again at every training step.
 
 The obvious way to get them is to nudge each weight, run the network again and see how much the loss changes. That takes one extra forward pass per weight, over 100,000 passes for a single step, and large networks have billions of weights. Backpropagation gets the whole vector from one forward and one backward pass.
 
@@ -59,11 +59,11 @@ The animation computes the product from the loss end. It starts with $\frac{\par
 
 This order saves work, because the end of the chain is shared. Both $\frac{\partial L}{\partial w}$ and $\frac{\partial L}{\partial b}$ contain the factor $\frac{\partial L}{\partial a} \cdot \frac{\partial a}{\partial z}$, and going backwards computes it once. In a network the sharing is massive, since the part of the product from each neuron to the loss is computed once and reused by every weight that feeds that neuron.
 
-Simply put, each node only needs two things, the gradient arriving from the node after it and its own local derivative. It multiplies them and sends the result backwards.
+Each node needs only two things, the gradient arriving from the node after it and its own local derivative. It multiplies them and sends the result backwards.
 
 ## Branches add up
 
-In a network, a neuron's output usually goes to several neurons in the next layer, so it reaches the loss along several paths. If a hidden value $h$ feeds two outputs $\hat{y}_1$ and $\hat{y}_2$, a small change in $h$ changes the loss through each path, and small changes like these [simply add up](/posts/partial-derivatives-and-the-gradient/). So the gradients from the paths are summed:
+In a network, a neuron's output usually goes to several neurons in the next layer, so it reaches the loss along several paths. If a hidden value $h$ feeds two outputs $\hat{y}_1$ and $\hat{y}_2$, a small change in $h$ changes the loss through each path, and small changes like these [add up](/posts/partial-derivatives-and-the-gradient/). So the gradients from the paths are summed:
 
 $$
 \frac{\partial L}{\partial h} = \frac{\partial L}{\partial \hat{y}_1} \cdot \frac{\partial \hat{y}_1}{\partial h} + \frac{\partial L}{\partial \hat{y}_2} \cdot \frac{\partial \hat{y}_2}{\partial h}
@@ -73,7 +73,7 @@ That is the whole rule for backpropagation. Along a path, local derivatives mult
 
 ## A whole network
 
-The second animation runs both passes through a small MLP. It has 2 inputs, 2 sigmoid neurons in the hidden layer and 2 outputs without activation, and the loss is the squared error summed over both outputs. The values of the eight weights are written on the edges, and the biases are left out to keep the picture small. A bias works like a weight whose input is always 1, so its gradient is simply the gradient arriving at its neuron.
+The second animation runs both passes through a small MLP. It has 2 inputs, 2 sigmoid neurons in the hidden layer and 2 outputs without activation, and the loss is the squared error summed over both outputs. The values of the eight weights are written on the edges, and the biases are left out to keep the picture small. A bias works like a weight whose input is always 1, so its gradient is the gradient arriving at its neuron.
 
 <figure>
 <div class="linear-maps single"><backprop-plot graph="net" label="A network with inputs x1 and x2, hidden neurons h1 and h2, outputs y-hat 1 and y-hat 2 and a loss node L, with the eight weights w1 to w8 written on the edges. The forward pass fills in the values: inputs 1 and 2, hidden 0.450 and 0.786, outputs 0.955 and 0.359, loss 0.131. The backward pass starts with 1 at the loss, gives the outputs the gradients minus 0.090 and 0.717, colours the output edges and fills in the gradients of w5 to w8. At each hidden neuron the gradients from both outputs are added, minus 0.081 minus 0.430 equals minus 0.511 for h1, and minus 0.063 plus 0.574 equals 0.511 for h2, then multiplied by the sigmoid's slope to give minus 0.126 and 0.086. Then the input edges are coloured and the gradients of w1 to w4 fill in, completing the gradient vector. Finally the weights take one gradient descent step and the loss drops to 0.002."></backprop-plot></div>
@@ -92,11 +92,11 @@ $$
 \frac{\partial L}{\partial w_1} = \left( \frac{\partial L}{\partial \hat{y}_1} \frac{\partial \hat{y}_1}{\partial h_1} + \frac{\partial L}{\partial \hat{y}_2} \frac{\partial \hat{y}_2}{\partial h_1} \right) \frac{\partial h_1}{\partial z_1} \frac{\partial z_1}{\partial w_1}
 $$
 
-Backpropagation never writes this out. It just computes the bracket once at $h_1$ and reuses it for both $w_1$ and $w_2$. With all eight entries of $\nabla L$ known, one gradient descent step with $\eta = 0.5$ moves every weight against its gradient, and on this one example the loss falls from 0.131 to 0.002. In real training the loss is averaged over a mini-batch of examples, and so is the gradient.
+Backpropagation never writes this out. It computes the bracket once at $h_1$ and reuses it for both $w_1$ and $w_2$. With all eight entries of $\nabla L$ known, one gradient descent step with $\eta = 0.5$ moves every weight against its gradient, and on this one example the loss falls from 0.131 to 0.002. In real training the loss is averaged over a mini-batch of examples, and so is the gradient.
 
 ## The same for whole layers
 
-The same steps work for layers of any size, written with the matrices from the [previous note](/posts/multilayer-perceptron/). Layer $l$ computes the score $\mathbf{z}^{(l)} = W^{(l)} \mathbf{a}^{(l-1)} + \mathbf{b}^{(l)}$ from the previous layer's outputs and then the outputs $\mathbf{a}^{(l)} = \varphi(\mathbf{z}^{(l)})$, called $\mathbf{h}$ in the previous note, with $\mathbf{a}^{(0)} = \mathbf{x}$. Write $\boldsymbol{\delta}^{(l)}$ for the gradient of the loss with respect to the scores $\mathbf{z}^{(l)}$, the numbers under the neurons in the animation, $\varphi'$ for the slope of the activation, and $\odot$ for multiplying two vectors number by number. Then
+The same steps work for layers of any size, written with the [weight matrices of an MLP](/posts/multilayer-perceptron/). Layer $l$ computes the score $\mathbf{z}^{(l)} = W^{(l)} \mathbf{a}^{(l-1)} + \mathbf{b}^{(l)}$ from the previous layer's outputs and then the outputs $\mathbf{a}^{(l)} = \varphi(\mathbf{z}^{(l)})$, written $\mathbf{h}$ in the MLP's forward pass, with $\mathbf{a}^{(0)} = \mathbf{x}$. Write $\boldsymbol{\delta}^{(l)}$ for the gradient of the loss with respect to the scores $\mathbf{z}^{(l)}$, the numbers under the neurons in the animation, $\varphi'$ for the slope of the activation, and $\odot$ for multiplying two vectors number by number. Then
 
 $$
 \boldsymbol{\delta}^{(l)} = \Big( \big(W^{(l+1)}\big)^T \boldsymbol{\delta}^{(l+1)} \Big) \odot \varphi'\big(\mathbf{z}^{(l)}\big)
